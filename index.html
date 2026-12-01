@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Darius Adventskalender</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Lora:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #F4F2EE;
+      --bg-card: #FAF8F5;
+      --sage: #989E86;
+      --terracotta: #BA3B23;
+      --blush: #D59786;
+      --forest: #262D1E;
+      --ink: #1F241D;
+      --ink-muted: #5F635B;
+      --border-soft: rgba(38, 45, 30, 0.14);
+      --shadow-soft: 0 14px 34px rgba(31, 36, 29, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 36px 16px 64px;
+      position: relative;
+      overflow-x: hidden;
+      /* Subtile Naturpapier-Textur */
+      background-image:
+        radial-gradient(rgba(38, 45, 30, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(186, 59, 35, 0.05) 1px, transparent 0),
+        radial-gradient(rgba(152, 158, 134, 0.09) 1px, transparent 0);
+      background-size: 46px 46px, 67px 67px, 89px 89px;
+      background-position: 0 0, 21px 33px, 41px 14px;
+    }
+
+    /* Versteckter Admin-/Test-Banner (nur mit ?test=1 aktiv) */
+    .admin-bar {
+      width: 100%;
+      max-width: 520px;
+      background: var(--forest);
+      color: #F4F2EE;
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 22px;
+      font-size: 0.84rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .admin-bar strong {
+      color: var(--blush);
+      font-weight: 600;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #F4F2EE;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .admin-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+      max-width: 480px;
+    }
+
+    .subtitle-top {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-family: 'Lora', Georgia, serif;
+      font-size: clamp(2rem, 6vw, 2.65rem);
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    /* Tannenbaum-Layout */
+    .tree-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      max-width: 480px;
+      margin-top: 6px;
+    }
+
+    .tree-star {
+      width: 40px;
+      height: 40px;
+      margin-bottom: 2px;
+      filter: drop-shadow(0 3px 6px rgba(213, 151, 134, 0.25));
+    }
+
+    .tree-row {
+      display: flex;
+      justify-content: center;
+      gap: 11px;
+    }
+
+    .bauble {
+      width: clamp(46px, 12.5vw, 60px);
+      height: clamp(46px, 12.5vw, 60px);
+      border-radius: 50%;
+      border: none;
+      font-family: 'Lora', Georgia, serif;
+      font-size: clamp(1.15rem, 3.4vw, 1.45rem);
+      font-weight: 600;
+      color: #F7F5F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, opacity 0.25s ease;
+      user-select: none;
+    }
+
+    /* Farben der Kugeln */
+    .c-sage { background-color: var(--sage); }
+    .c-terracotta { background-color: var(--terracotta); }
+    .c-blush { background-color: var(--blush); }
+    .c-forest { background-color: var(--forest); }
+
+    /* Zukünftige, gesperrte Türchen: blasser, nicht klickbar, kein Hover */
+    .bauble.locked {
+      opacity: 0.44;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    /* Aktive & vergangene Türchen: volle, satte Farbe, keine Umrandung */
+    .bauble.unlocked {
+      opacity: 1;
+      cursor: pointer;
+    }
+
+    .bauble.unlocked:hover {
+      transform: scale(1.11);
+      box-shadow: 0 8px 20px rgba(31, 36, 29, 0.22);
+      z-index: 2;
+    }
+
+    .bauble.unlocked:active {
+      transform: scale(1.04);
+    }
+
+    /* Modal / Detail-Ansicht im Naturpapier-Look */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(rgba(38, 45, 30, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(186, 59, 35, 0.05) 1px, transparent 0),
+        radial-gradient(rgba(152, 158, 134, 0.09) 1px, transparent 0);
+      background-size: 46px 46px, 67px 67px, 89px 89px;
+      background-position: 0 0, 21px 33px, 41px 14px;
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+      padding: 28px 18px 64px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-inner {
+      width: 100%;
+      max-width: 490px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 12px;
+    }
+
+    /* Kleines X oben rechts */
+    .close-btn {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: rgba(244, 242, 238, 0.85);
+      backdrop-filter: blur(4px);
+      border-radius: 50%;
+      font-size: 1.65rem;
+      line-height: 1;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.2s ease;
+      z-index: 110;
+    }
+
+    .close-btn:hover {
+      transform: scale(1.1);
+      background: rgba(38, 45, 30, 0.08);
+    }
+
+    .modal-kicker {
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .modal-title {
+      font-family: 'Lora', Georgia, serif;
+      font-size: clamp(1.75rem, 5vw, 2.3rem);
+      font-weight: 700;
+      color: var(--ink);
+      text-align: center;
+      margin-bottom: 26px;
+      line-height: 1.2;
+    }
+
+    /* Großer Themen-Kreis mit den 3 Sternen & Zahl-Badge (wie Screenshot 2) */
+    .hero-circle-wrap {
+      position: relative;
+      width: 244px;
+      height: 244px;
+      margin: 4px auto 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-circle {
+      width: 224px;
+      height: 224px;
+      border-radius: 50%;
+      background: #ECE8DF;
+      border: 1px solid rgba(38, 45, 30, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+      box-shadow: inset 0 2px 10px rgba(31, 36, 29, 0.04);
+      overflow: hidden;
+    }
+
+    .star-deco-1 {
+      position: absolute;
+      top: 10px;
+      left: 8px;
+      width: 44px;
+      height: 44px;
+      transform: rotate(-12deg);
+      pointer-events: none;
+    }
+
+    .star-deco-2 {
+      position: absolute;
+      top: 52px;
+      left: -6px;
+      width: 26px;
+      height: 26px;
+      transform: rotate(14deg);
+      pointer-events: none;
+    }
+
+    .star-deco-3 {
+      position: absolute;
+      bottom: 48px;
+      right: 6px;
+      width: 30px;
+      height: 30px;
+      transform: rotate(18deg);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .day-badge {
+      position: absolute;
+      bottom: 4px;
+      right: 10px;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background-color: var(--forest);
+      color: #F7F5F0;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(31, 36, 29, 0.18);
+      z-index: 2;
+    }
+
+    /* Inhaltsbereich unter dem Kreis */
+    .content-area {
+      width: 100%;
+      text-align: center;
+      font-size: 1rem;
+      line-height: 1.65;
+      color: var(--ink);
+    }
+
+    .content-area p {
+      margin-bottom: 14px;
+    }
+
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 20px 18px;
+      margin: 16px 0;
+      text-align: left;
+      box-shadow: 0 6px 20px rgba(31, 36, 29, 0.04);
+    }
+
+    .card-box.center {
+      text-align: center;
+    }
+
+    .cipher-box {
+      font-family: 'Courier New', monospace;
+      font-size: 1.28rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      background: #ECE8DF;
+      color: var(--forest);
+      padding: 12px 16px;
+      border-radius: 12px;
+      text-align: center;
+      margin: 12px 0;
+      border: 1px dashed rgba(38, 45, 30, 0.28);
+    }
+
+    .phonetic-box {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.32rem;
+      font-style: italic;
+      font-weight: 600;
+      color: var(--terracotta);
+      background: #ECE8DF;
+      padding: 16px;
+      border-radius: 14px;
+      text-align: center;
+      margin: 14px 0;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--forest);
+      color: #F7F5F0;
+      border: none;
+      border-radius: 999px;
+      padding: 13px 26px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+      margin-top: 8px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background-color: #181D13;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-terracotta {
+      background-color: var(--terracotta);
+    }
+
+    .btn-terracotta:hover:not(:disabled) {
+      background-color: #9D2F1A;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: transparent;
+      color: var(--forest);
+      border: 1.5px solid var(--forest);
+      border-radius: 999px;
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      margin-top: 8px;
+    }
+
+    .input-field, .textarea-field {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1.5px solid rgba(38, 45, 30, 0.24);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.96rem;
+      color: var(--ink);
+      margin-top: 6px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .input-field:focus, .textarea-field:focus {
+      border-color: var(--forest);
+    }
+
+    .input-digit {
+      width: 110px;
+      text-align: center;
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 8px auto 12px;
+      display: block;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 500;
+    }
+
+    .status-ok {
+      background: rgba(152, 158, 134, 0.24);
+      color: var(--forest);
+      border: 1px solid var(--sage);
+    }
+
+    .status-err {
+      background: rgba(186, 59, 35, 0.12);
+      color: var(--terracotta);
+      border: 1px solid rgba(186, 59, 35, 0.35);
+    }
+
+    .freeze-tag {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(152, 158, 134, 0.25);
+      color: var(--forest);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    /* Spielautomat Walzen */
+    .slot-reels {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .reel-box {
+      background: #ECE8DF;
+      border: 1px solid rgba(38, 45, 30, 0.16);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .reel-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .reel-val {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    /* Timer-Anzeige im Kreis */
+    .big-timer {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--terracotta);
+    }
+
+    /* Countdown Grid am 24.12. */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .cd-cell {
+      background: var(--forest);
+      color: #F7F5F0;
+      border-radius: 12px;
+      padding: 12px 6px;
+      text-align: center;
+    }
+
+    .cd-num {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      display: block;
+    }
+
+    .cd-lbl {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      opacity: 0.8;
+    }
+
+    .question-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--forest);
+      margin-top: 12px;
+    }
+
+    .question-hint {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Versteckte Test-Leiste (erscheint NUR, wenn du die URL mit ?test=1 öffnest) -->
+  <div id="adminBar" class="admin-bar" style="display:none;">
+    <div>
+      <strong>Test-Modus aktiv:</strong> Alle 24 Türchen sind entsperrt.
+    </div>
+    <div class="admin-actions">
+      <button class="admin-btn" onclick="resetProgress()">Spielstände zurücksetzen</button>
+      <button class="admin-btn" onclick="exitTestMode()">Normalansicht</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="subtitle-top">DEZEMBER 2026</div>
+    <h1>Darius Adventskalender</h1>
+  </header>
+
+  <main class="tree-container" id="treeContainer" aria-label="Adventskalender Tannenbaum">
+    <!-- Spitze: Altrosa Stern -->
+    <svg class="tree-star" viewBox="0 0 24 24" fill="#D59786" aria-hidden="true">
+      <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+    </svg>
+    <!-- Die 7 Reihen werden per JavaScript exakt wie im Design erzeugt -->
+  </main>
+
+  <!-- Vollbild-Detailansicht für geöffnetes Türchen -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true">
+    <button class="close-btn" onclick="closeModal()" aria-label="Schließen">&times;</button>
+    <div class="modal-inner" id="modalInner"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EINSTELLUNGEN & DEINE PERSÖNLICHEN INHALTE (HIER EINFACH BEARBEITEN!)
+    // =========================================================================
+
+    const CONFIG = {
+      // Kalender-Jahr und Monat (11 = Dezember in JavaScript, da Januar = 0)
+      year: 2026,
+      month: 11,
+      // Datum & Uhrzeit eures Wiedersehens für den Live-Countdown am 24.12.
+      // Format: "JJJJ-MM-TTTHH:MM:SS"
+      reunionDate: "2026-12-27T14:00:00",
+      // Master-Code für den Tresor am 24.12.
+      masterCode: "11.10.2026",
+      // Lückensatz für Stufe 2 am 24.12.
+      secretPhrase: "Wir sind zusammengekommen"
+    };
+
+    // Alle 24 Türchen (01 bis 24) – Texte & Links kannst du hier jederzeit anpassen!
+    const DOORS = {
+      // === TÜRCHEN 01 (FERTIG – RÄTSEL 1: KRYPTOGRAFIE -> ZIFFER 1) ===
+      1: {
+        kicker: "HEUTIGES TÜRCHEN · RÄTSEL 1",
+        title: "Kryptografie-Code",
+        type: "riddle",
+        icon: "cipher",
+        answerDigit: "1",
+        intro: "Hinter diesem Türchen versteckt sich die <strong>erste Ziffer</strong> für den großen Tresor am 24. Dezember. Notiere sie dir gut!",
+        bodyHtml: `
+          <div class="card-box">
+            <p><strong>1. Entschlüssele</strong> den folgenden Vigenère-Geheimtext mithilfe des Schlüsselworts <strong>GAMBIT</strong> <em>(A = 0, B = 1, …, Z = 25)</em>:</p>
+            <div class="cipher-box">YCJCKFTAFU</div>
+            <p style="margin-bottom:0;"><strong>2. Berechne</strong> anschließend den Buchstabenwert-Rest des Lösungswortes <em>(diesmal mit A = 1, B = 2, …, Z = 26)</em>: Addiere die Werte aller 10 Buchstaben und bilde den Rest bei Division durch <strong>5</strong> (Summe mod 5).</p>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 02 (FERTIG – DISKUSSIONSFRAGE 1: LOVE LANGUAGES) ===
+      2: {
+        kicker: "HEUTIGES TÜRCHEN · EXPERIMENT",
+        title: "Love Languages",
+        type: "info",
+        icon: "hearts",
+        bodyHtml: `
+          <p>Heute machen wir ein kleines Experiment auf Distanz: Wir machen beide getrennt voneinander den Love-Language-Test – und zwar jeweils einmal dafür, <strong>wie wir Liebe am liebsten empfangen</strong>, und einmal dafür, <strong>wie wir sie zeigen</strong>.</p>
+          <div class="card-box center">
+            <p style="margin-bottom:10px;">Heute Abend vergleichen wir unsere Ergebnisse im Call und schauen, wo wir uns blind verstehen und wo wir uns überraschen.</p>
+            <a href="https://5lovelanguages.com/quizzes/love-language" target="_blank" rel="noopener" class="btn-primary">Zum Love-Language-Test ↗</a>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 03 (FERTIG – SONG 1) ===
+      3: {
+        kicker: "HEUTIGES TÜRCHEN · SOUNDTRACK",
+        title: "Song Nr. 1",
+        type: "info",
+        icon: "vinyl",
+        bodyHtml: `
+          <div class="card-box center">
+            <p style="font-family:'Lora',serif; font-size:1.15rem; font-style:italic; margin-bottom:14px;">„Damit du ein wenig in Stimmung kommst!“</p>
+            <a href="https://open.spotify.com/track/3it2BvJfyhPEWF3kD2TZJ1" target="_blank" rel="noopener" class="btn-primary">In Spotify öffnen ↗</a>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 04 (FERTIG – DISKUSSIONSFRAGE 2: MITTERNACHTSBIBLIOTHEK) ===
+      4: {
+        kicker: "HEUTIGES TÜRCHEN · GEDANKENSPIEL",
+        title: "Die Mitternachtsbibliothek",
+        type: "info",
+        icon: "book",
+        bodyHtml: `
+          <div class="card-box">
+            <p>Stell dir vor, zwischen Leben und Tod gibt es eine endlose Bibliothek. Jedes Buch darin zeigt dir exakt, wie dein Leben verlaufen wäre, wenn du an einem bestimmten Punkt eine andere Entscheidung getroffen hättest.</p>
+            <p style="margin-bottom:0;"><strong>Meine Frage für heute Abend:</strong> Welches dieser Bücher würdest du rein aus Neugier aufschlagen – nicht, um etwas zu ändern, sondern um besser zu verstehen, warum dein echter Weg genau der richtige war?</p>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 05 (NOCH OFFEN – RÄTSEL 2: MUSIKTHEORIE -> ZIFFER 1) ===
+      5: {
+        kicker: "HEUTIGES TÜRCHEN · RÄTSEL 2",
+        title: "Klang & Frequenz",
+        type: "riddle",
+        icon: "music",
+        answerDigit: "1",
+        intro: "Hier wartet die <strong>zweite Ziffer</strong> für den Tresor am 24. Dezember auf dich.",
+        bodyHtml: `
+          <div class="card-box">
+            <p><strong>Platzhalter für Rätsel 2 (Ziel-Ziffer: 1):</strong></p>
+            <p style="margin-bottom:0;">Dieses Musiktheorie-Rätsel wird noch feingeschliffen. (Zum Testen kannst du hier schon die Ziffer <strong>1</strong> eingeben.)</p>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 06 (NOCH OFFEN – DEIN NIKOLAUS-VIDEO) ===
+      6: {
+        kicker: "HEUTIGES TÜRCHEN · NIKOLAUS-SPECIAL",
+        title: "Happy Nikolaus!",
+        type: "info",
+        icon: "video",
+        bodyHtml: `
+          <div class="card-box center">
+            <p><strong>Hier kommt dein persönliches Nikolaus-Video rein!</strong></p>
+            <p style="font-size:0.9rem; color:var(--ink-muted); margin-bottom:12px;">Tausche diesen Text einfach gegen deinen Video-Link (z. B. YouTube „Nicht gelistet“ oder Google Drive) aus.</p>
+            <!-- BEISPIEL FÜR DEINEN VIDEO-BUTTON (einfach den Link bei href="..." ersetzen):
+            <a href="DEIN_VIDEO_LINK_HIER" target="_blank" rel="noopener" class="btn-primary btn-terracotta">Nikolaus-Video ansehen ▶</a>
+            -->
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 07 (FERTIG – SPIELAUTOMAT 1: CHALLENGE-WALZE) ===
+      7: {
+        kicker: "HEUTIGES TÜRCHEN · GLÜCKSSPIEL",
+        title: "Challenge-Automat",
+        type: "slot",
+        slotId: "slot_07",
+        icon: "slot",
+        intro: "Du hast genau <strong>einen Spin</strong>! Das Ergebnis wird danach dauerhaft eingefroren und gilt für uns beide.",
+        reels: [
+          {
+            label: "Zeitfenster",
+            options: ["Heute Abend", "In den nächsten 48 Stunden"]
+          },
+          {
+            label: "Die Challenge",
+            options: [
+              "Plank-Duell (wer hält länger durch?)",
+              "Blitzschach-Match (3+2)",
+              "Tabu-Sprachnachricht (Wort: „Wasserflaschen“)",
+              "30-Sek.-Foto-Jägerjagd"
+            ]
+          },
+          {
+            label: "Der Einsatz für den Verlierer",
+            options: [
+              "Ein Kleidungsstück ausziehen",
+              "15-Min.-Massage beim nächsten Treffen",
+              "GV-Joker (Wunsch frei beim Wiedersehen)",
+              "Food-Auswahl bestimmen"
+            ]
+          }
+        ]
+      },
+
+      // === TÜRCHEN 08 (PLATZHALTER FÜR MINI-TÜRCHEN A) ===
+      8: {
+        kicker: "HEUTIGES TÜRCHEN · ÜBERRASCHUNG",
+        title: "Kleines Zwischenspiel",
+        type: "info",
+        icon: "star",
+        bodyHtml: `
+          <div class="card-box center">
+            <p style="margin-bottom:0;">Dieses Türchen wird noch vom Christkind vorbereitet – schau am 8. Dezember wieder rein!</p>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 09 (FERTIG – SPIELAUTOMAT 2: GUTSCHEIN-WALZE MIT WENN-DANN-LOGIK) ===
+      9: {
+        kicker: "HEUTIGES TÜRCHEN · GUTSCHEIN-WALZE",
+        title: "Wunsch-Automat",
+        type: "slot",
+        slotId: "slot_09",
+        icon: "slot",
+        intro: "Dreh einmal am Hebel – dein gezogener Gutschein wird direkt hier für unser Wiedersehen gespeichert.",
+        reels: [
+          {
+            label: "Einlösbar",
+            options: ["Heute Abend (sofern möglich)", "Diesen Monat"]
+          },
+          {
+            label: "Dein Gutschein",
+            options: [
+              "30-Min.-Massage nach Wunsch",
+              "Special GV (du gibst den Ton an)",
+              "Weihnachtsfilm-Abend (du wählst den Film)",
+              "Privater Dresscode-Wunsch"
+            ]
+          },
+          {
+            label: "Das Extra obendrauf",
+            options: [
+              "+ Dein Lieblingssnack oder Getränk",
+              "+ Doppelte Länge / Zugabe",
+              "+ Eine kleine Extra-Überraschung",
+              "+ Eigene Zusatzregel (darfst du festlegen)"
+            ]
+          }
+        ],
+        // Wenn-Dann-Logik gegen unlogische Kombinationen
+        validateCombo: (r) => {
+          if (r[1].includes("Dresscode") && r[2].includes("Lieblingssnack")) return false;
+          if (r[1].includes("Weihnachtsfilm") && r[2].includes("Doppelte Länge")) return false;
+          return true;
+        }
+      },
+
+      // === TÜRCHEN 10 (RÄTSEL 3: SCHACH-MANSUBA -> ZIFFER 1 – NOCH IN RUHE PRÜFEN) ===
+      10: {
+        kicker: "HEUTIGES TÜRCHEN · RÄTSEL 3",
+        title: "Schach-Mansuba",
+        type: "riddle",
+        icon: "chess",
+        answerDigit: "1",
+        intro: "Hinter diesem Schach-Problem verbirgt sich die <strong>dritte Ziffer</strong> für deinen Tresor.",
+        bodyHtml: `
+          <div class="card-box">
+            <p><strong>Weiß zieht und setzt in 3 Zügen matt:</strong></p>
+            <div class="cipher-box" style="font-size:0.95rem; letter-spacing:0.05em;">2K5/4r3/1k1rn3/1p6/1P6/2N5/8/R1R5 w - - 0 1</div>
+            <p style="margin-bottom:0;">Auf welcher Linie (<strong>a = 1, b = 2, …, h = 8</strong>) steht der weiße Turm im entscheidenden Mattzug?</p>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 11 (PLATZHALTER FÜR MINI-TÜRCHEN B) ===
+      11: {
+        kicker: "HEUTIGES TÜRCHEN · ÜBERRASCHUNG",
+        title: "Kleines Zwischenspiel",
+        type: "info",
+        icon: "star",
+        bodyHtml: `
+          <div class="card-box center">
+            <p style="margin-bottom:0;">Dieses Türchen wird noch vorbereitet – bis zum 11. Dezember ist es fertig!</p>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 12 (FERTIG – SONG 2) ===
+      12: {
+        kicker: "HEUTIGES TÜRCHEN · SOUNDTRACK",
+        title: "Song Nr. 2",
+        type: "info",
+        icon: "vinyl",
+        bodyHtml: `
+          <div class="card-box center">
+            <p style="font-family:'Lora',serif; font-size:1.15rem; font-style:italic; margin-bottom:14px;">„Fand ich irgendwie ein cooles Lied ;)“</p>
+            <a href="https://open.spotify.com/track/5AHSgn5YA32xPTM0Tlhxkv" target="_blank" rel="noopener" class="btn-primary">In Spotify öffnen ↗</a>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 13 (FERTIG – DISKUSSIONSFRAGE 3: INNERES MODELL) ===
+      13: {
+        kicker: "HEUTIGES TÜRCHEN · GEDANKENSPIEL",
+        title: "Inneres Modell auf Distanz",
+        type: "info",
+        icon: "compass",
+        bodyHtml: `
+          <div class="card-box">
+            <p>Wenn wir uns ein paar Tage oder Wochen nicht sehen, baut unser Gehirn aus Erinnerungen ein inneres Bild vom anderen.</p>
+            <p style="margin-bottom:0;"><strong>Meine Frage an dich:</strong> Welches winzige Detail aus einem unserer gemeinsamen Momente hat sich bei dir eingebrannt – und welches Detail von dir ist mir deiner Meinung nach ganz besonders im Kopf geblieben?</p>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 14 (FERTIG – HOCHZEITS-FOTO-MISSION MIT 2-STUFEN-TIMER -> ZIFFERN 2 & 6) ===
+      14: {
+        kicker: "HEUTIGES TÜRCHEN · LIVE-MISSION",
+        title: "60-Sekunden-Mission",
+        type: "mission14",
+        icon: "timer"
+      },
+
+      // === TÜRCHEN 15 (NOCH OFFEN – RÄTSEL 4: LOGIKGITTER -> ZIFFER 0) ===
+      15: {
+        kicker: "HEUTIGES TÜRCHEN · RÄTSEL 4",
+        title: "Logik-Matrix",
+        type: "riddle",
+        icon: "grid",
+        answerDigit: "0",
+        intro: "Hier versteckt sich die <strong>vierte Ziffer</strong> für den großen Tresor.",
+        bodyHtml: `
+          <div class="card-box">
+            <p><strong>Platzhalter für Rätsel 4 (Ziel-Ziffer: 0):</strong></p>
+            <p style="margin-bottom:0;">Das Einstein-Logikgitter wird hier noch eingefügt. (Zum Testen lautet die Lösungsziffer <strong>0</strong>.)</p>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 16 (FERTIG – ZEITKAPSEL-FORMULAR FÜR 2027) ===
+      16: {
+        kicker: "HEUTIGES TÜRCHEN · ZEITKAPSEL",
+        title: "Brief an Dezember 2027",
+        type: "capsule16",
+        icon: "seal"
+      },
+
+      // === TÜRCHEN 17 (PLATZHALTER FÜR MINI-TÜRCHEN C) ===
+      17: {
+        kicker: "HEUTIGES TÜRCHEN · ÜBERRASCHUNG",
+        title: "Kleines Zwischenspiel",
+        type: "info",
+        icon: "star",
+        bodyHtml: `
+          <div class="card-box center">
+            <p style="margin-bottom:0;">Hier wartet am 17. Dezember noch eine kleine Überraschung auf dich!</p>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 18 (FERTIG – DISKUSSIONSFRAGE 4: TELEPORTER-PARADOXON) ===
+      18: {
+        kicker: "HEUTIGES TÜRCHEN · PHILOSOPHIE",
+        title: "Das Teleporter-Paradoxon",
+        type: "info",
+        icon: "portal",
+        bodyHtml: `
+          <div class="card-box">
+            <p>Stell dir vor, du steigst in einen Teleporter. Er scannt jedes einzelne Atom deines Körpers, löst dich auf und setzt dich eine Sekunde später auf dem Mars exakt wieder zusammen – mit allen Erinnerungen, Gefühlen und Gedanken.</p>
+            <p style="margin-bottom:0;"><strong>Der Twist:</strong> Durch einen technischen Fehler wird dein Original auf der Erde <em>nicht</em> aufgelöst. Beide Versionen von dir existieren jetzt gleichzeitig. Wer von beiden bist „du“ – und ist unsere Identität am Ende nur eine Illusion kontinuierlicher Erinnerungen?</p>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 19 (NOCH OFFEN – RÄTSEL 5: 100-MÜNZEN-KOMBINATORIK -> ZIFFER 2) ===
+      19: {
+        kicker: "HEUTIGES TÜRCHEN · RÄTSEL 5",
+        title: "Kombinatorik-Dilemma",
+        type: "riddle",
+        icon: "coins",
+        answerDigit: "2",
+        intro: "Knacke dieses Problem für die <strong>fünfte Ziffer</strong> des Tresor-Codes.",
+        bodyHtml: `
+          <div class="card-box">
+            <p><strong>Platzhalter für Rätsel 5 (Ziel-Ziffer: 2):</strong></p>
+            <p style="margin-bottom:0;">Die 100-Münzen-Kombinatorik-Aufgabe wird hier noch ergänzt. (Zum Testen lautet die Ziffer <strong>2</strong>.)</p>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 20 (FERTIG – SPIELAUTOMAT 3: GEMEINSAME PLÄNE MIT WENN-DANN-LOGIK) ===
+      20: {
+        kicker: "HEUTIGES TÜRCHEN · ABENTEUER-WALZE",
+        title: "Unser nächster Plan",
+        type: "slot",
+        slotId: "slot_20",
+        icon: "slot",
+        intro: "Ein Spin entscheidet über unser nächstes gemeinsames Projekt – danach ist das Ergebnis fest eingeloggt!",
+        reels: [
+          {
+            label: "Wann?",
+            options: [
+              "Noch vor Weihnachten per Call",
+              "Zwischen den Jahren",
+              "An unserem nächsten gemeinsamen Wochenende",
+              "Als erstes Date im neuen Jahr"
+            ]
+          },
+          {
+            label: "Was machen wir?",
+            options: [
+              "Einen neuen Tanz per Online-Tutorial lernen",
+              "Ein komplett neues Rezept zusammen kochen",
+              "Einen unbekannten Ort / Ausflug entdecken",
+              "Eine kleine Mini-Lektion in einer neuen Sprache"
+            ]
+          },
+          {
+            label: "Sonderregel",
+            options: [
+              "Ich plane alles komplett durch",
+              "Low-Budget-Challenge (max. 20 €)",
+              "Jeder bringt ein geheimes Mitbringsel mit",
+              "Eigene Zusatzregel (darfst du bestimmen)"
+            ]
+          }
+        ],
+        validateCombo: (r) => {
+          if (r[0].includes("per Call") && r[1].includes("Ausflug")) return false;
+          if (r[0].includes("per Call") && r[2].includes("Mitbringsel")) return false;
+          return true;
+        }
+      },
+
+      // === TÜRCHEN 21 (FERTIG – SONG 3) ===
+      21: {
+        kicker: "HEUTIGES TÜRCHEN · SOUNDTRACK",
+        title: "Song Nr. 3",
+        type: "info",
+        icon: "vinyl",
+        bodyHtml: `
+          <div class="card-box center">
+            <p style="font-family:'Lora',serif; font-size:1.15rem; font-style:italic; margin-bottom:14px;">„Muss ich noch mehr sagen? Hehe“</p>
+            <a href="https://open.spotify.com/track/0KPa0UzIgH8VQZadXiLAJY" target="_blank" rel="noopener" class="btn-primary">In Spotify öffnen ↗</a>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 22 (FERTIG – SPRACH-MISSION: POLNISCHE LAUTSCHRIFT) ===
+      22: {
+        kicker: "HEUTIGES TÜRCHEN · SPRACH-MISSION",
+        title: "Phonetik-Code",
+        type: "lang22",
+        icon: "mic"
+      },
+
+      // === TÜRCHEN 23 (NOCH OFFEN – RÄTSEL 6: CHINESISCHER RESTSATZ -> ZIFFER 0) ===
+      23: {
+        kicker: "HEUTIGES TÜRCHEN · RÄTSEL 6",
+        title: "Zahlentheorie-Finale",
+        type: "riddle",
+        icon: "key",
+        answerDigit: "0",
+        intro: "Die <strong>sechste und letzte Rätsel-Ziffer</strong> vor dem großen Tresor morgen!",
+        bodyHtml: `
+          <div class="card-box">
+            <p><strong>Platzhalter für Rätsel 6 (Ziel-Ziffer: 0):</strong></p>
+            <p style="margin-bottom:0;">Das Zahlentheorie-Rätsel wird hier noch eingefügt. (Zum Testen lautet die Ziffer <strong>0</strong>.)</p>
+          </div>
+        `
+      },
+
+      // === TÜRCHEN 24 (FERTIG – 2-STUFIGES TRESOR-FINALE + LIVE-COUNTDOWN) ===
+      24: {
+        kicker: "24. DEZEMBER · DAS FINALE",
+        title: "Der Tresor",
+        type: "vault24",
+        icon: "vault"
+      }
+    };
+
+    // =========================================================================
+    // 2. BAUM-ANORDNUNG & FARBEN (EXAKT WIE IN DEINEM SCREENSHOT)
+    // =========================================================================
+    const TREE_ROWS = [
+      [{ d: 1, c: "c-sage" }],
+      [{ d: 13, c: "c-terracotta" }, { d: 3, c: "c-forest" }],
+      [{ d: 2, c: "c-blush" }, { d: 17, c: "c-sage" }, { d: 9, c: "c-terracotta" }],
+      [{ d: 19, c: "c-terracotta" }, { d: 14, c: "c-sage" }, { d: 4, c: "c-blush" }, { d: 16, c: "c-forest" }],
+      [{ d: 5, c: "c-sage" }, { d: 10, c: "c-forest" }, { d: 20, c: "c-blush" }, { d: 24, c: "c-terracotta" }, { d: 22, c: "c-sage" }],
+      [{ d: 7, c: "c-blush" }, { d: 15, c: "c-terracotta" }, { d: 6, c: "c-sage" }, { d: 18, c: "c-forest" }, { d: 8, c: "c-blush" }, { d: 12, c: "c-terracotta" }],
+      [{ d: 11, c: "c-blush" }, { d: 23, c: "c-terracotta" }, { d: 21, c: "c-sage" }]
+    ];
+
+    // Minimalistische Vektor-Illustrationen für den großen Kreis (Variante A)
+    const ICONS = {
+      cipher: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none" stroke="#262D1E" stroke-width="2.2">
+        <circle cx="50" cy="50" r="42" stroke="#989E86" stroke-width="3"/>
+        <circle cx="50" cy="50" r="30" stroke="#BA3B23" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <circle cx="50" cy="50" r="18" stroke="#262D1E" stroke-width="2.2"/>
+        <line x1="50" y1="8" x2="50" y2="20" stroke="#262D1E"/>
+        <line x1="50" y1="80" x2="50" y2="92" stroke="#262D1E"/>
+        <line x1="8" y1="50" x2="20" y2="50" stroke="#262D1E"/>
+        <line x1="80" y1="50" x2="92" y2="50" stroke="#262D1E"/>
+      </svg>`,
+      hearts: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+        <path d="M44 68C44 68 20 53 20 36C20 27 27 21 35 21C40 21 44 24 44 24C44 24 48 21 53 21C61 21 68 27 68 36C68 53 44 68 44 68Z" fill="#D59786" opacity="0.85"/>
+        <path d="M58 76C58 76 36 62 36 46C36 38 42 32 49 32C54 32 58 35 58 35C58 35 62 32 67 32C74 32 80 38 80 46C80 62 58 76 58 76Z" stroke="#BA3B23" stroke-width="2.5" fill="none"/>
+      </svg>`,
+      vinyl: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="40" fill="#262D1E"/>
+        <circle cx="50" cy="50" r="29" stroke="#989E86" stroke-width="1.2" opacity="0.6"/>
+        <circle cx="50" cy="50" r="21" stroke="#989E86" stroke-width="1.2" opacity="0.6"/>
+        <circle cx="50" cy="50" r="13" fill="#BA3B23"/>
+        <circle cx="50" cy="50" r="4" fill="#ECE8DF"/>
+      </svg>`,
+      book: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none" stroke="#262D1E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M50 30C42 24 28 24 20 28V72C28 68 42 68 50 74C58 68 72 68 80 72V28C72 24 58 24 50 30Z" fill="#FAF8F5"/>
+        <line x1="50" y1="30" x2="50" y2="74" stroke="#BA3B23"/>
+        <line x1="28" y1="39" x2="42" y2="39" stroke="#989E86"/>
+        <line x1="28" y1="48" x2="42" y2="48" stroke="#989E86"/>
+        <line x1="58" y1="39" x2="72" y2="39" stroke="#989E86"/>
+        <line x1="58" y1="48" x2="72" y2="48" stroke="#989E86"/>
+      </svg>`,
+      music: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none" stroke="#262D1E" stroke-width="2.6" stroke-linecap="round">
+        <path d="M38 70V28L72 20V62"/>
+        <circle cx="30" cy="70" r="8" fill="#BA3B23" stroke="none"/>
+        <circle cx="64" cy="62" r="8" fill="#989E86" stroke="none"/>
+      </svg>`,
+      video: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+        <rect x="20" y="28" width="60" height="44" rx="10" fill="#262D1E"/>
+        <polygon points="44,40 44,60 62,50" fill="#D59786"/>
+      </svg>`,
+      slot: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+        <rect x="18" y="32" width="18" height="36" rx="5" fill="#FAF8F5" stroke="#262D1E" stroke-width="2.2"/>
+        <rect x="41" y="32" width="18" height="36" rx="5" fill="#FAF8F5" stroke="#BA3B23" stroke-width="2.4"/>
+        <rect x="64" y="32" width="18" height="36" rx="5" fill="#FAF8F5" stroke="#262D1E" stroke-width="2.2"/>
+        <circle cx="27" cy="50" r="4" fill="#989E86"/>
+        <circle cx="50" cy="50" r="4" fill="#BA3B23"/>
+        <circle cx="73" cy="50" r="4" fill="#D59786"/>
+      </svg>`,
+      chess: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none" stroke="#262D1E" stroke-width="2.4" stroke-linejoin="round">
+        <path d="M32 76H68L64 66H36L32 76Z" fill="#989E86"/>
+        <path d="M38 66C38 54 44 48 44 42L34 45L32 36L46 24L54 22L56 28C64 32 66 44 62 66H38Z" fill="#FAF8F5"/>
+        <circle cx="46" cy="31" r="2" fill="#BA3B23" stroke="none"/>
+      </svg>`,
+      compass: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="36" stroke="#262D1E" stroke-width="2.4"/>
+        <polygon points="50,24 58,50 50,46 42,50" fill="#BA3B23"/>
+        <polygon points="50,76 58,50 50,54 42,50" fill="#989E86"/>
+      </svg>`,
+      timer: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none" stroke="#262D1E" stroke-width="2.5">
+        <circle cx="50" cy="54" r="30" fill="#FAF8F5"/>
+        <line x1="42" y1="18" x2="58" y2="18" stroke-linecap="round"/>
+        <line x1="50" y1="18" x2="50" y2="24"/>
+        <line x1="50" y1="54" x2="50" y2="36" stroke="#BA3B23" stroke-linecap="round"/>
+        <line x1="50" y1="54" x2="63" y2="54" stroke-linecap="round"/>
+      </svg>`,
+      grid: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none" stroke="#262D1E" stroke-width="2.2">
+        <rect x="24" y="24" width="52" height="52" rx="6" fill="#FAF8F5"/>
+        <line x1="41" y1="24" x2="41" y2="76"/>
+        <line x1="59" y1="24" x2="59" y2="76"/>
+        <line x1="24" y1="41" x2="76" y2="41"/>
+        <line x1="24" y1="59" x2="76" y2="59"/>
+        <circle cx="32.5" cy="32.5" r="3.5" fill="#BA3B23" stroke="none"/>
+        <circle cx="67.5" cy="67.5" r="3.5" fill="#989E86" stroke="none"/>
+      </svg>`,
+      seal: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+        <rect x="20" y="30" width="60" height="40" rx="6" fill="#FAF8F5" stroke="#262D1E" stroke-width="2.2"/>
+        <path d="M20 32L50 53L80 32" stroke="#262D1E" stroke-width="2.2"/>
+        <circle cx="50" cy="53" r="10" fill="#BA3B23"/>
+      </svg>`,
+      portal: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+        <ellipse cx="38" cy="50" rx="16" ry="28" stroke="#989E86" stroke-width="3"/>
+        <ellipse cx="62" cy="50" rx="16" ry="28" stroke="#BA3B23" stroke-width="3"/>
+      </svg>`,
+      coins: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+        <circle cx="42" cy="46" r="20" fill="#D59786" stroke="#262D1E" stroke-width="2.2"/>
+        <circle cx="58" cy="56" r="20" fill="#FAF8F5" stroke="#BA3B23" stroke-width="2.4"/>
+      </svg>`,
+      mic: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none" stroke="#262D1E" stroke-width="2.5" stroke-linecap="round">
+        <rect x="41" y="22" width="18" height="34" rx="9" fill="#D59786"/>
+        <path d="M31 48C31 59 39 66 50 66C61 66 69 59 69 48"/>
+        <line x1="50" y1="66" x2="50" y2="78"/>
+        <line x1="38" y1="78" x2="62" y2="78"/>
+      </svg>`,
+      key: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none" stroke="#262D1E" stroke-width="2.6" stroke-linecap="round">
+        <circle cx="36" cy="50" r="13" fill="#FAF8F5"/>
+        <line x1="49" y1="50" x2="76" y2="50"/>
+        <line x1="66" y1="50" x2="66" y2="61" stroke="#BA3B23"/>
+        <line x1="75" y1="50" x2="75" y2="59" stroke="#BA3B23"/>
+      </svg>`,
+      vault: `<svg width="96" height="96" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="36" fill="#262D1E"/>
+        <circle cx="50" cy="50" r="24" stroke="#D59786" stroke-width="2.5" stroke-dasharray="4 4"/>
+        <circle cx="50" cy="50" r="10" fill="#BA3B23"/>
+        <line x1="50" y1="26" x2="50" y2="34" stroke="#FAF8F5" stroke-width="2.5"/>
+      </svg>`,
+      star: `<svg width="84" height="84" viewBox="0 0 24 24" fill="#D59786">
+        <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
+      </svg>`
+    };
+
+    // =========================================================================
+    // 3. SPIELSTAND-SPEICHERUNG (FREEZE-LOGIK) & DATUMS-PRÜFUNG
+    // =========================================================================
+    const STORAGE_KEY = "darius_advent_2026_state_v1";
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isTestMode = urlParams.get("test") === "1";
+
+    if (isTestMode) {
+      document.getElementById("adminBar").style.display = "flex";
+    }
+
+    function resetProgress() {
+      if (confirm("Alle gespeicherten Spins, Rätsel-Ziffern und Timer wirklich zurücksetzen?")) {
+        state = {};
+        saveState();
+        alert("Spielstände wurden zurückgesetzt.");
+        closeModal();
+      }
+    }
+
+    function exitTestMode() {
+      window.location.href = window.location.pathname;
+    }
+
+    function getCurrentUnlockedDay() {
+      if (isTestMode) return 24;
+      const now = new Date();
+      if (now.getFullYear() > CONFIG.year) return 24;
+      if (now.getFullYear() === CONFIG.year && now.getMonth() === CONFIG.month) {
+        return Math.min(24, now.getDate());
+      }
+      // Vor Dezember 2026: nichts offen (0)
+      return 0;
+    }
+
+    // =========================================================================
+    // 4. BAUM RENDERN
+    // =========================================================================
+    function renderTree() {
+      const container = document.getElementById("treeContainer");
+      const unlockedMax = getCurrentUnlockedDay();
+
+      TREE_ROWS.forEach(row => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "tree-row";
+        row.forEach(item => {
+          const btn = document.createElement("button");
+          const isUnlocked = item.d <= unlockedMax;
+          btn.className = `bauble ${item.c} ${isUnlocked ? "unlocked" : "locked"}`;
+          btn.textContent = item.d;
+          if (isUnlocked) {
+            btn.setAttribute("aria-label", `Türchen ${item.d} öffnen`);
+            btn.onclick = () => openDoor(item.d);
+          } else {
+            btn.disabled = true;
+            btn.setAttribute("aria-label", `Türchen ${item.d} noch verschlossen`);
+          }
+          rowEl.appendChild(btn);
+        });
+        container.appendChild(rowEl);
+      });
+    }
+
+    // =========================================================================
+    // 5. DETAIL-ANSICHT ÖFFNEN & INTERAKTIVE MODULE
+    // =========================================================================
+    let activeIntervals = [];
+    function clearAllIntervals() {
+      activeIntervals.forEach(id => clearInterval(id));
+      activeIntervals = [];
+    }
+
+    function closeModal() {
+      clearAllIntervals();
+      document.getElementById("modalOverlay").classList.remove("open");
+      document.body.style.overflow = "";
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    function openDoor(day) {
+      clearAllIntervals();
+      const door = DOORS[day];
+      if (!door) return;
+
+      const today = new Date();
+      const isPast = !isTestMode && (today.getFullYear() > CONFIG.year || (today.getFullYear() === CONFIG.year && today.getMonth() === CONFIG.month && day < today.getDate()));
+      const badgeNum = String(day).padStart(2, "0");
+
+      const inner = document.getElementById("modalInner");
+      inner.innerHTML = `
+        <div class="modal-kicker">${isPast ? "RÜCKBLICK · FREEZE-MODUS" : door.kicker}</div>
+        <h2 class="modal-title">${door.title}</h2>
+
+        <div class="hero-circle-wrap">
+          <!-- 3 Deko-Sterne wie im Referenz-Screenshot -->
+          <svg class="star-deco-1" viewBox="0 0 24 24" fill="#BA3B23"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+          <svg class="star-deco-2" viewBox="0 0 24 24" fill="#989E86"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+          <svg class="star-deco-3" viewBox="0 0 24 24" fill="#D59786"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+
+          <div class="hero-circle" id="heroCircleContent">
+            ${ICONS[door.icon] || ICONS.star}
+          </div>
+          <div class="day-badge">${badgeNum}</div>
+        </div>
+
+        <div class="content-area" id="doorContentArea"></div>
+      `;
+
+      const contentArea = document.getElementById("doorContentArea");
+
+      if (door.type === "info") {
+        contentArea.innerHTML = door.bodyHtml;
+      } else if (door.type === "riddle") {
+        renderRiddle(day, door, contentArea);
+      } else if (door.type === "slot") {
+        renderSlot(door, contentArea);
+      } else if (door.type === "mission14") {
+        renderMission14(contentArea);
+      } else if (door.type === "capsule16") {
+        renderCapsule16(contentArea);
+      } else if (door.type === "lang22") {
+        renderLang22(contentArea);
+      } else if (door.type === "vault24") {
+        renderVault24(contentArea);
+      }
+
+      document.getElementById("modalOverlay").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    // --- MODUL A: RÄTSEL MIT ZIFFER-SPEICHERUNG (FREEZE) ---
+    function renderRiddle(day, door, container) {
+      const saved = state[`riddle_${day}`];
+      container.innerHTML = `
+        <p>${door.intro}</p>
+        ${door.bodyHtml}
+        <div class="card-box center" id="riddleBox">
+          ${saved ? `
+            <span class="freeze-tag">Gespeichert · Freeze</span>
+            <p style="margin-bottom:4px;">Deine gelöste Tresor-Ziffer für Tag ${String(day).padStart(2,"0")}:</p>
+            <div style="font-family:'Lora',serif; font-size:2.1rem; font-weight:700; color:var(--forest);">${saved}</div>
+          ` : `
+            <label for="riddleInput" style="font-weight:600; display:block;">Deine Lösungsziffer (0–9):</label>
+            <input id="riddleInput" class="input-field input-digit" type="text" maxlength="1" inputmode="numeric" placeholder="?" />
+            <button class="btn-primary" onclick="checkRiddle(${day})">Ziffer prüfen & speichern</button>
+            <div id="riddleFeedback"></div>
+          `}
+        </div>
+      `;
+    }
+
+    function checkRiddle(day) {
+      const door = DOORS[day];
+      const val = (document.getElementById("riddleInput").value || "").trim();
+      const fb = document.getElementById("riddleFeedback");
+      if (val === door.answerDigit) {
+        state[`riddle_${day}`] = val;
+        saveState();
+        renderRiddle(day, door, document.getElementById("doorContentArea"));
+      } else {
+        fb.innerHTML = `<div class="status-msg status-err">Noch nicht ganz – rechne noch einmal nach!</div>`;
+      }
+    }
+
+    // --- MODUL B: SPIELAUTOMAT (EXAKT 1 SPIN + REMINDER IM FREEZE) ---
+    function renderSlot(door, container) {
+      const saved = state[door.slotId];
+      if (saved) {
+        container.innerHTML = `
+          <div class="card-box center">
+            <span class="freeze-tag">Ergebnis eingefroren · Reminder</span>
+            <p style="font-size:0.9rem; color:var(--ink-muted); margin-bottom:10px;">Dein einmaliger Spin ist bereits eingelöst:</p>
+            <div class="slot-reels">
+              ${door.reels.map((r, idx) => `
+                <div class="reel-box">
+                  <div class="reel-label">${r.label}</div>
+                  <div class="reel-val">${saved[idx]}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <p>${door.intro}</p>
+        <div class="card-box center">
+          <div class="slot-reels">
+            ${door.reels.map((r, idx) => `
+              <div class="reel-box">
+                <div class="reel-label">${r.label}</div>
+                <div class="reel-val" id="reel_${idx}">• • •</div>
+              </div>
+            `).join("")}
+          </div>
+          <button class="btn-primary btn-terracotta" id="spinBtn" onclick="spinSlot('${door.slotId}')">Jetzt 1× drehen</button>
+        </div>
+      `;
+    }
+
+    function spinSlot(slotId) {
+      const door = Object.values(DOORS).find(d => d.slotId === slotId);
+      const btn = document.getElementById("spinBtn");
+      btn.disabled = true;
+      btn.textContent = "Walzen laufen…";
+
+      let finalCombo = [];
+      let valid = false;
+      while (!valid) {
+        finalCombo = door.reels.map(r => r.options[Math.floor(Math.random() * r.options.length)]);
+        valid = door.validateCombo ? door.validateCombo(finalCombo) : true;
+      }
+
+      let ticks = 0;
+      const interval = setInterval(() => {
+        ticks++;
+        door.reels.forEach((r, idx) => {
+          const rand = r.options[Math.floor(Math.random() * r.options.length)];
+          const el = document.getElementById(`reel_${idx}`);
+          if (el) el.textContent = rand;
+        });
+
+        if (ticks >= 18) {
+          clearInterval(interval);
+          state[slotId] = finalCombo;
+          saveState();
+          renderSlot(door, document.getElementById("doorContentArea"));
+        }
+      }, 75);
+      activeIntervals.push(interval);
+    }
+
+    // --- MODUL C: TÜRCHEN 14 (2-STUFEN-VORWARNUNG + 60-SEK.-TIMER -> 2 & 6) ---
+    function renderMission14(container) {
+      const mState = state.mission_14 || { status: "idle" };
+
+      if (mState.status === "done") {
+        container.innerHTML = `
+          <div class="card-box center">
+            <span class="freeze-tag">Mission abgeschlossen · Freeze</span>
+            <p>Du hast dir die letzten beiden Ziffern für den Tresor gesichert:</p>
+            <div style="font-family:'Lora',serif; font-size:2rem; font-weight:700; color:var(--terracotta); margin:8px 0;">2 &amp; 6</div>
+            <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:0;">Notiere dir beide Zahlen gut – sie gehören am 24. Dezember ans Ende des Codes!</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (mState.status === "running") {
+        const updateTimer = () => {
+          const left = Math.max(0, Math.ceil((mState.endTime - Date.now()) / 1000));
+          const circle = document.getElementById("heroCircleContent");
+          if (circle) {
+            circle.innerHTML = `<div class="big-timer">${left}s</div><div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--ink-muted);">Zeit läuft!</div>`;
+          }
+          if (left <= 0) {
+            clearAllIntervals();
+            state.mission_14 = { status: "done" };
+            saveState();
+            renderMission14(container);
+          }
+        };
+
+        container.innerHTML = `
+          <div class="card-box center">
+            <p style="font-weight:700; color:var(--terracotta);">JETZT SCHNELL!</p>
+            <p>Mach sofort ein Beweisfoto mit <strong>2 Gläsern (oder Ringen / Kerzen)</strong> im Vordergrund und mindestens <strong>6 Hochzeitsgästen</strong> im Hintergrund und schick es mir!</p>
+            <button class="btn-primary" onclick="finishMission14()">Foto abgeschickt – Ziffern sichern</button>
+          </div>
+        `;
+        updateTimer();
+        const iv = setInterval(updateTimer, 250);
+        activeIntervals.push(iv);
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="card-box center">
+          <p style="font-weight:700; color:var(--terracotta);">⚠️ STOP – NOCH NICHT STARTEN!</p>
+          <p>Diese Mission funktioniert nur <strong>live auf der Hochzeit</strong>. Sobald du auf Start drückst, läuft ein <strong>60-Sekunden-Countdown</strong>, den du nicht anhalten kannst.</p>
+          <p style="font-size:0.9rem; color:var(--ink-muted);">Bist du gerade wirklich auf der Hochzeit und bereit?</p>
+          <button class="btn-primary btn-terracotta" onclick="startMission14()">Ja, jetzt 60s-Timer starten!</button>
+        </div>
+      `;
+    }
+
+    function startMission14() {
+      state.mission_14 = {
+        status: "running",
+        endTime: Date.now() + 60000
+      };
+      saveState();
+      renderMission14(document.getElementById("doorContentArea"));
+    }
+
+    function finishMission14() {
+      clearAllIntervals();
+      state.mission_14 = { status: "done" };
+      saveState();
+      renderMission14(document.getElementById("doorContentArea"));
+    }
+
+    // --- MODUL D: TÜRCHEN 16 (ZEITKAPSEL-FORMULAR FÜR 2027) ---
+    function renderCapsule16(container) {
+      const saved = state.capsule_16;
+      if (saved) {
+        container.innerHTML = `
+          <div class="card-box">
+            <div style="text-align:center;"><span class="freeze-tag">Versiegelt bis 16. Dezember 2027</span></div>
+            <p style="font-size:0.88rem; color:var(--ink-muted); text-align:center;">Deine Antworten sind hier eingefroren. Falls du sie noch nicht geschickt hast, kannst du sie unten erneut kopieren.</p>
+            <p><strong>1. 365-Tage-Prognose:</strong><br>${escapeHtml(saved.q1)}</p>
+            <p><strong>2. Unser Highlight 2027:</strong><br>${escapeHtml(saved.q2)}</p>
+            <p><strong>3. Deine Top 3 aus Dezember 2026:</strong><br>${escapeHtml(saved.q3)}</p>
+            <p style="margin-bottom:0;"><strong>4. Wette an unser Zukunfts-Ich:</strong><br>${escapeHtml(saved.q4)}</p>
+            <div style="text-align:center; margin-top:14px;">
+              <button class="btn-outline" onclick="copyCapsule()">Text nochmal kopieren</button>
+              <div id="copyFeedback"></div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <p>Wir füllen beide diese Zeitkapsel aus und öffnen sie gemeinsam in exakt einem Jahr – am <strong>16. Dezember 2027</strong>.</p>
+        <div class="card-box">
+          <label class="question-label" for="capQ1">1. Deine persönliche 365-Tage-Prognose</label>
+          <span class="question-hint">Wo genau bist du heute in einem Jahr um diese Uhrzeit, was machst du gerade, und was hat sich in deinem Alltag bis dahin am meisten verändert?</span>
+          <textarea id="capQ1" class="textarea-field" rows="3" placeholder="Deine Prognose..."></textarea>
+
+          <label class="question-label" for="capQ2">2. Unser gemeinsames Highlight-Check-in</label>
+          <span class="question-hint">Welches gemeinsame Erlebnis, welcher Ort oder welches Projekt wird uns im Jahr 2027 so sehr im Kopf bleiben, dass wir beim Öffnen sofort daran denken?</span>
+          <textarea id="capQ2" class="textarea-field" rows="2" placeholder="Unser Highlight..."></textarea>
+
+          <label class="question-label" for="capQ3">3. Deine ehrlichen Top 3 aus dem Dezember 2026</label>
+          <span class="question-hint">Nenne 3 Dinge, die deinen Kopf oder Alltag gerade am meisten prägen (Projekte, Gedanken, Routinen, Dinge, auf die du dich freust, oder etwas, das dich herausfordert).</span>
+          <textarea id="capQ3" class="textarea-field" rows="3" placeholder="1. ...&#10;2. ...&#10;3. ..."></textarea>
+
+          <label class="question-label" for="capQ4">4. Die Wette an unser Zukunfts-Ich</label>
+          <span class="question-hint">Schreib unserem Zukunfts-Ich vom Dezember 2027 einen Satz oder eine Wette: Wo stehen wir dann, und worüber werden wir beim Lesen garantiert lachen?</span>
+          <textarea id="capQ4" class="textarea-field" rows="2" placeholder="Unsere Wette..."></textarea>
+
+          <div style="text-align:center;">
+            <button class="btn-primary btn-terracotta" onclick="sealCapsule()">Zeitkapsel versiegeln &amp; kopieren</button>
+            <div id="copyFeedback"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function sealCapsule() {
+      const q1 = document.getElementById("capQ1").value.trim();
+      const q2 = document.getElementById("capQ2").value.trim();
+      const q3 = document.getElementById("capQ3").value.trim();
+      const q4 = document.getElementById("capQ4").value.trim();
+
+      if (!q1 || !q2 || !q3 || !q4) {
+        document.getElementById("copyFeedback").innerHTML = `<div class="status-msg status-err">Bitte fülle alle 4 Felder aus, bevor wir die Kapsel versiegeln!</div>`;
+        return;
+      }
+
+      state.capsule_16 = { q1, q2, q3, q4 };
+      saveState();
+      renderCapsule16(document.getElementById("doorContentArea"));
+      copyCapsule();
+    }
+
+    function copyCapsule() {
+      const s = state.capsule_16;
+      if (!s) return;
+      const text = `🔒 ZEITKAPSEL (16.12.2026 -> 16.12.2027)
+
+1. 365-Tage-Prognose:
+${s.q1}
+
+2. Gemeinsames Highlight:
+${s.q2}
+
+3. Meine Top 3 im Dez 2026:
+${s.q3}
+
+4. Wette ans Zukunfts-Ich:
+${s.q4}`;
+      navigator.clipboard?.writeText(text).catch(() => {});
+      const fb = document.getElementById("copyFeedback");
+      if (fb) {
+        fb.innerHTML = `<div class="status-msg status-ok">Versiegelt &amp; in die Zwischenablage kopiert! Du kannst es mir jetzt direkt im Chat einfügen.</div>`;
+      }
+    }
+
+    // --- MODUL E: TÜRCHEN 22 (SPRACH-MISSION OHNE GOOGLE TRANSLATE) ---
+    function renderLang22(container) {
+      const revealed = !!state.lang22_revealed;
+      container.innerHTML = `
+        <p>Unten steht ein echtes polnisches Sprichwort – allerdings rein in <strong>deutscher Lautschrift</strong>, damit kein Übersetzer der Welt dir helfen kann.</p>
+        <div class="card-box center">
+          <div class="phonetic-box">„Tso ma wi-schetsch, nje u-to-nje.“</div>
+          <p style="font-size:0.92rem;"><strong>Dein Auftrag:</strong> Schick mir eine kurze Sprachnachricht, in der du den Satz <strong>laut vorliest</strong> und direkt danach deinen Tipp abgibst, was er <strong>wörtlich</strong> und <strong>im übertragenen Sinn</strong> bedeutet!</p>
+          ${revealed ? `
+            <div class="status-msg status-ok" style="text-align:left; margin-top:14px;">
+              <strong>Original:</strong> <em>„Co ma wisieć, nie utonie.“</em><br>
+              <strong>Wörtlich:</strong> „Was hängen soll, wird nicht ertrinken.“<br>
+              <strong>Bedeutung:</strong> „Was passieren soll, passiert sowieso / Seinem Schicksal entgeht niemand.“
+            </div>
+          ` : `
+            <button class="btn-outline" onclick="revealLang22()">🔒 Lösung erst nach der Sprachnachricht aufdecken</button>
+          `}
+        </div>
+      `;
+    }
+
+    function revealLang22() {
+      if (confirm("Hast du deine Sprachnachricht wirklich schon abgeschickt? Danach wird die Lösung aufgedeckt!")) {
+        state.lang22_revealed = true;
+        saveState();
+        renderLang22(document.getElementById("doorContentArea"));
+      }
+    }
+
+    // --- MODUL F: TÜRCHEN 24 (2-STUFIGER TRESOR + LIVE-COUNTDOWN) ---
+    function renderVault24(container) {
+      const stage = state.vault_stage || 1;
+
+      if (stage === 3) {
+        container.innerHTML = `
+          <div class="card-box center">
+            <span class="freeze-tag">Tresor geöffnet · 11.10.2026</span>
+            <p style="font-family:'Lora',serif; font-size:1.15rem; margin-bottom:6px;">Wir sind zusammengekommen – und das hier ist der Countdown, bis ich dich wieder in den Arm nehmen kann:</p>
+            <div class="countdown-grid" id="reunionCountdown"></div>
+          </div>
+        `;
+        const updateCd = () => {
+          const target = new Date(CONFIG.reunionDate).getTime();
+          const diff = Math.max(0, target - Date.now());
+          const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+          const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+          const m = Math.floor((diff / (1000 * 60)) % 60);
+          const s = Math.floor((diff / 1000) % 60);
+          const grid = document.getElementById("reunionCountdown");
+          if (grid) {
+            grid.innerHTML = `
+              <div class="cd-cell"><span class="cd-num">${d}</span><span class="cd-lbl">Tage</span></div>
+              <div class="cd-cell"><span class="cd-num">${String(h).padStart(2,"0")}</span><span class="cd-lbl">Std</span></div>
+              <div class="cd-cell"><span class="cd-num">${String(m).padStart(2,"0")}</span><span class="cd-lbl">Min</span></div>
+              <div class="cd-cell"><span class="cd-num">${String(s).padStart(2,"0")}</span><span class="cd-lbl">Sek</span></div>
+            `;
+          }
+        };
+        updateCd();
+        const iv = setInterval(updateCd, 1000);
+        activeIntervals.push(iv);
+        return;
+      }
+
+      if (stage === 2) {
+        container.innerHTML = `
+          <div class="card-box center">
+            <span class="freeze-tag">Stufe 1 geknackt: 11.10.2026</span>
+            <p>Du hast das Datum erkannt! Vervollständige jetzt noch den Satz, um den Tresor endgültig zu öffnen:</p>
+            <p style="font-family:'Lora',serif; font-size:1.18rem; font-weight:700; color:var(--forest);">„Wir sind _______________“</p>
+            <input id="phraseInput" class="input-field" type="text" placeholder="Fehlendes Wort (oder ganzer Satz)..." style="text-align:center;" />
+            <button class="btn-primary btn-terracotta" onclick="checkVaultStage2()">Tresor öffnen</button>
+            <div id="vaultFeedback"></div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="card-box center">
+          <p>Setze deine <strong>6 Rätsel-Ziffern</strong> der Reihe nach zusammen – und hänge die <strong>2 Foto-Ziffern vom 14. Dezember</strong> ganz ans Ende:</p>
+          <input id="codeInput" class="input-field" type="text" placeholder="TT.MM.JJJJ" style="text-align:center; font-family:'Lora',serif; font-size:1.3rem; letter-spacing:0.12em;" />
+          <button class="btn-primary" onclick="checkVaultStage1()">Code prüfen</button>
+          <div id="vaultFeedback"></div>
+        </div>
+      `;
+    }
+
+    function checkVaultStage1() {
+      const raw = (document.getElementById("codeInput").value || "").replace(/[^0-9]/g, "");
+      if (raw === "11102026") {
+        state.vault_stage = 2;
+        saveState();
+        renderVault24(document.getElementById("doorContentArea"));
+      } else {
+        document.getElementById("vaultFeedback").innerHTML = `<div class="status-msg status-err">Dieser Code passt noch nicht – prüfe deine 6 Rätsel-Ziffern + die 2 Endziffern vom 14.12.!</div>`;
+      }
+    }
+
+    function checkVaultStage2() {
+      const val = (document.getElementById("phraseInput").value || "").trim().toLowerCase();
+      if (val.includes("zusammengekommen")) {
+        state.vault_stage = 3;
+        saveState();
+        renderVault24(document.getElementById("doorContentArea"));
+      } else {
+        document.getElementById("vaultFeedback").innerHTML = `<div class="status-msg status-err">Noch nicht ganz – überleg mal, was am 11.10.2026 passiert ist!</div>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    // Start
+    renderTree();
+  </script>
+</body>
+</html>
