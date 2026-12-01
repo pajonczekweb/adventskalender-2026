@@ -672,18 +672,12 @@
       },
 
       // === TÜRCHEN 02 (FERTIG – DISKUSSIONSFRAGE 1: LOVE LANGUAGES) ===
+      // === TÜRCHEN 02 (FERTIG – LOVE LANGUAGES MIT SPEICHERFELD) ===
       2: {
         kicker: "HEUTIGES TÜRCHEN · EXPERIMENT",
         title: "Love Languages",
-        type: "info",
-        icon: "hearts",
-        bodyHtml: `
-          <p>Heute machen wir ein kleines Experiment auf Distanz: Wir machen beide getrennt voneinander den Love-Language-Test – und zwar jeweils einmal dafür, <strong>wie wir Liebe am liebsten empfangen</strong>, und einmal dafür, <strong>wie wir sie zeigen</strong>.</p>
-          <div class="card-box center">
-            <p style="margin-bottom:10px;">Heute Abend vergleichen wir unsere Ergebnisse im Call und schauen, wo wir uns blind verstehen und wo wir uns überraschen.</p>
-            <a href="https://5lovelanguages.com/quizzes/love-language" target="_blank" rel="noopener" class="btn-primary">Zum Love-Language-Test ↗</a>
-          </div>
-        `
+        type: "love02",
+        icon: "hearts"
       },
 
       // === TÜRCHEN 03 (FERTIG – SONG 1) ===
@@ -1300,6 +1294,8 @@
 
       if (door.type === "info") {
         contentArea.innerHTML = door.bodyHtml;
+      } else if (door.type === "love02") {
+        renderLove02(contentArea);
       } else if (door.type === "riddle") {
         renderRiddle(day, door, contentArea);
       } else if (door.type === "slot") {
@@ -1318,6 +1314,40 @@
       document.body.style.overflow = "hidden";
     }
 
+// --- MODUL LOVE LANGUAGES (TÜRCHEN 02 MIT SPEICHERUNG) ---
+    function renderLove02(container) {
+      const saved = state.love_02;
+      container.innerHTML = `
+        <p>Damit wir auf Distanz genau wissen, was beim anderen ankommt: Wir machen heute beide den Love-Language-Test und vergleichen unsere Reihenfolge.</p>
+        <p>Speicher dein Ergebnis unten ab – heute Abend können wir uns darüber austauschen.</p>
+        <div class="card-box center">
+          <a href="https://5lovelanguages.com/quizzes/love-language" target="_blank" rel="noopener" class="btn-primary" style="margin-bottom:16px;">Zum Love-Language-Test ↗</a>
+          ${saved ? `
+            <div style="margin-top:8px;">
+              <span class="freeze-tag">Gespeichert · Freeze</span>
+              <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:6px;">Deine eingetragene Reihenfolge:</p>
+              <div style="white-space:pre-line; font-family:'Lora',serif; font-size:1.02rem; color:var(--forest); background:#ECE8DF; padding:12px 14px; border-radius:12px; text-align:left;">${escapeHtml(saved)}</div>
+            </div>
+          ` : `
+            <textarea id="love02Input" class="textarea-field" rows="4" placeholder="Hier kannst du in absteigender Reihenfolge deine Love Languages eintragen"></textarea>
+            <button class="btn-primary btn-terracotta" onclick="saveLove02()">Ergebnis speichern</button>
+            <div id="love02Feedback"></div>
+          `}
+        </div>
+      `;
+    }
+
+    function saveLove02() {
+      const val = (document.getElementById("love02Input").value || "").trim();
+      if (!val) {
+        document.getElementById("love02Feedback").innerHTML = `<div class="status-msg status-err">Trag bitte zuerst deine Reihenfolge ein, bevor du speicherst!</div>`;
+        return;
+      }
+      state.love_02 = val;
+      saveState();
+      renderLove02(document.getElementById("doorContentArea"));
+    }
+    
     // --- MODUL A: RÄTSEL MIT ZIFFER-SPEICHERUNG (FREEZE) ---
     function renderRiddle(day, door, container) {
       const saved = state[`riddle_${day}`];
