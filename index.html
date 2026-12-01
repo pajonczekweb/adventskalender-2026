@@ -1377,24 +1377,33 @@
       const badgeNum = String(day).padStart(2, "0");
 
       const inner = document.getElementById("modalInner");
-      inner.innerHTML = `
-        <div class="modal-kicker">${isPast ? "RÜCKBLICK · FREEZE-MODUS" : door.kicker}</div>
-        <h2 class="modal-title">${door.title}</h2>
+      if (door.type === "slot") {
+        inner.innerHTML = `
+          <div class="modal-kicker">${isPast ? "RÜCKBLICK · FREEZE-MODUS" : door.kicker}</div>
+          <h2 class="modal-title" style="margin-bottom:14px;">${door.title}</h2>
+          <div class="slot-badge-top">${badgeNum}</div>
+          <div class="content-area" id="doorContentArea"></div>
+        `;
+      } else {
+        inner.innerHTML = `
+          <div class="modal-kicker">${isPast ? "RÜCKBLICK · FREEZE-MODUS" : door.kicker}</div>
+          <h2 class="modal-title">${door.title}</h2>
 
-        <div class="hero-circle-wrap">
-          <!-- 3 Deko-Sterne wie im Referenz-Screenshot -->
-          <svg class="star-deco-1" viewBox="0 0 24 24" fill="#BA3B23"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
-          <svg class="star-deco-2" viewBox="0 0 24 24" fill="#989E86"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
-          <svg class="star-deco-3" viewBox="0 0 24 24" fill="#D59786"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+          <div class="hero-circle-wrap">
+            <!-- 3 Deko-Sterne -->
+            <svg class="star-deco-1" viewBox="0 0 24 24" fill="#BA3B23"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <svg class="star-deco-2" viewBox="0 0 24 24" fill="#989E86"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
+            <svg class="star-deco-3" viewBox="0 0 24 24" fill="#D59786"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
 
-          <div class="hero-circle" id="heroCircleContent">
-            ${ICONS[door.icon] || ICONS.star}
+            <div class="hero-circle" id="heroCircleContent">
+              ${ICONS[door.icon] || ICONS.star}
+            </div>
+            <div class="day-badge">${badgeNum}</div>
           </div>
-          <div class="day-badge">${badgeNum}</div>
-        </div>
 
-        <div class="content-area" id="doorContentArea"></div>
-      `;
+          <div class="content-area" id="doorContentArea"></div>
+        `;
+      }
 
       const contentArea = document.getElementById("doorContentArea");
 
@@ -1488,40 +1497,39 @@
       }
     }
 
-    // --- MODUL B: SPIELAUTOMAT (EXAKT 1 SPIN + REMINDER IM FREEZE) ---
+    // --- MODUL B: SPIELAUTOMAT (3 CHRISTBAUMKUGELN NEBENEINANDER + FREEZE) ---
     function renderSlot(door, container) {
       const saved = state[door.slotId];
-      if (saved) {
-        container.innerHTML = `
-          <div class="card-box center">
-            <span class="freeze-tag">Ergebnis eingefroren · Reminder</span>
-            <p style="font-size:0.9rem; color:var(--ink-muted); margin-bottom:10px;">Dein einmaliger Spin ist bereits eingelöst:</p>
-            <div class="slot-reels">
-              ${door.reels.map((r, idx) => `
-                <div class="reel-box">
-                  <div class="reel-label">${r.label}</div>
-                  <div class="reel-val">${saved[idx]}</div>
-                </div>
-              `).join("")}
-            </div>
-          </div>
-        `;
-        return;
-      }
+      const values = saved || ["• • •", "• • •", "• • •"];
 
       container.innerHTML = `
-        <p>${door.intro}</p>
-        <div class="card-box center">
-          <div class="slot-reels">
+        ${saved ? "" : `<p>${door.intro}</p>`}
+        <div class="bauble-slot-stage">
+          <div class="bauble-reels-row">
             ${door.reels.map((r, idx) => `
-              <div class="reel-box">
-                <div class="reel-label">${r.label}</div>
-                <div class="reel-val" id="reel_${idx}">• • •</div>
+              <div class="bauble-col">
+                <div class="bauble-col-label">${r.label}</div>
+                <div class="bauble-reel b-${idx}" id="bauble_reel_${idx}">
+                  <div class="bauble-window">
+                    <span class="bauble-text" id="reel_${idx}">${values[idx]}</span>
+                  </div>
+                </div>
               </div>
             `).join("")}
           </div>
-          <button class="btn-primary btn-terracotta" id="spinBtn" onclick="spinSlot('${door.slotId}')">Jetzt 1× drehen</button>
         </div>
+
+        ${saved ? `
+          <div class="card-box center">
+            <span class="freeze-tag">Ergebnis eingefroren · Reminder</span>
+            <p style="font-size:0.88rem; color:var(--ink-muted); margin-bottom:10px;">Dein einmaliger Spin ist eingelöst:</p>
+            <p style="font-family:'Lora',serif; font-size:1.06rem; font-weight:600; color:var(--forest); margin-bottom:0;">
+              ${saved[0]} · ${saved[1]} · ${saved[2]}
+            </p>
+          </div>
+        ` : `
+          <button class="btn-primary btn-terracotta" id="spinBtn" onclick="spinSlot('${door.slotId}')">Jetzt 1× drehen</button>
+        `}
       `;
     }
 
@@ -1529,7 +1537,7 @@
       const door = Object.values(DOORS).find(d => d.slotId === slotId);
       const btn = document.getElementById("spinBtn");
       btn.disabled = true;
-      btn.textContent = "Walzen laufen…";
+      btn.textContent = "Kugeln drehen…";
 
       let finalCombo = [];
       let valid = false;
@@ -1538,16 +1546,31 @@
         valid = door.validateCombo ? door.validateCombo(finalCombo) : true;
       }
 
+      // Alle 3 Kugeln starten das weiche vertikale Durchgleiten
+      [0, 1, 2].forEach(idx => {
+        document.getElementById(`bauble_reel_${idx}`)?.classList.add("spinning");
+      });
+
       let ticks = 0;
+      const stopTicks = [14, 22, 30]; // Kugeln rasten nacheinander ein (1 -> 2 -> 3)
+
       const interval = setInterval(() => {
         ticks++;
         door.reels.forEach((r, idx) => {
-          const rand = r.options[Math.floor(Math.random() * r.options.length)];
-          const el = document.getElementById(`reel_${idx}`);
-          if (el) el.textContent = rand;
+          const reelBox = document.getElementById(`bauble_reel_${idx}`);
+          const textEl = document.getElementById(`reel_${idx}`);
+          if (!reelBox || !textEl) return;
+
+          if (ticks < stopTicks[idx]) {
+            textEl.textContent = r.options[Math.floor(Math.random() * r.options.length)];
+          } else if (ticks === stopTicks[idx]) {
+            textEl.textContent = finalCombo[idx];
+            reelBox.classList.remove("spinning");
+            reelBox.classList.add("locked-pop");
+          }
         });
 
-        if (ticks >= 18) {
+        if (ticks >= stopTicks[2] + 5) {
           clearInterval(interval);
           state[slotId] = finalCombo;
           saveState();
