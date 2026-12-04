@@ -940,19 +940,25 @@
         }
       },
 
-      // === TÜRCHEN 10 (RÄTSEL 3: SCHACH-MANSUBA -> ZIFFER 1 – NOCH IN RUHE PRÜFEN) ===
+      // === TÜRCHEN 10 (RÄTSEL 3: SCHACH-MANSUBA -> ZIFFER 1) ===
       10: {
         kicker: "HEUTIGES TÜRCHEN · RÄTSEL 3",
         title: "Schach-Mansuba",
         type: "riddle",
         icon: "chess",
         answerDigit: "1",
-        intro: "Hinter diesem Schach-Problem verbirgt sich die <strong>dritte Ziffer</strong> für deinen Tresor.",
+        intro: "Hinter diesem Türchen versteckt sich die <strong>dritte Ziffer</strong> für den großen Tresor am 24. Dezember.",
         bodyHtml: `
           <div class="card-box">
-            <p><strong>Weiß zieht und setzt in 3 Zügen matt:</strong></p>
-            <div class="cipher-box" style="font-size:0.95rem; letter-spacing:0.05em;">2K5/4r3/1k1rn3/1p6/1P6/2N5/8/R1R5 w - - 0 1</div>
-            <p style="margin-bottom:0;">Auf welcher Linie (<strong>a = 1, b = 2, …, h = 8</strong>) steht der weiße Turm im entscheidenden Mattzug?</p>
+            <p><strong>Weiß zieht und setzt in 3 Zügen matt.</strong></p>
+            <p style="font-size:0.92rem; color:var(--ink-muted); margin-bottom:8px;">Schaffst du es im Kopf – oder stell es dir kurz ohne Engine auf einem Brett auf?</p>
+            <div class="cipher-box" style="font-size:0.92rem; letter-spacing:0.03em; word-break:break-all; user-select:all;">2K5/4r3/1k1rn3/1p6/1P6/2N5/8/R1R5 w - - 0 1</div>
+            <p style="font-size:0.9rem; line-height:1.65; margin-top:12px;">
+              <strong>Aufstellung:</strong><br>
+              • <strong>Weiß:</strong> Kc8, Ta1, Tc1, Sc3, Bauer b4<br>
+              • <strong>Schwarz:</strong> Kb6, Td6, Te7, Se6, Bauer b5
+            </p>
+            <p style="margin-bottom:0;"><strong>Gesucht:</strong> Auf welcher <strong>Brettlinie</strong> (a = 1, b = 2, c = 3, …, h = 8) setzt Weiß im 3. Zug matt?</p>
           </div>
         `
       },
