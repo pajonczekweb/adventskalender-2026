@@ -887,43 +887,51 @@
         ]
       },
 
-      // === TÜRCHEN 08 (2 WAHRHEITEN & 1 LÜGE + TELEFON-CHALLENGE) ===
+// === TÜRCHEN 08 (INTERAKTIVES QUIZ: 2 WAHRHEITEN & 1 LÜGE) ===
       8: {
         kicker: "HEUTIGES TÜRCHEN · MINI-SPIEL",
         title: "2 Wahrheiten & 1 Lüge",
         type: "info",
         icon: "chat",
         bodyHtml: `
-          <p>Zwei Runden zum Raten – jeweils zwei Aussagen stimmen, eine ist frei erfunden:</p>
+          <p>Zwei Runden – tippe jeweils die Aussage an, die deiner Meinung nach <strong>gelogen</strong> ist:</p>
 
           <div class="card-box" style="text-align:left;">
-            <p style="font-weight:600; margin-bottom:8px;">Runde 1:</p>
-            <ol style="margin: 0 0 12px 20px; line-height:1.7;">
-              <li>Ich wurde noch nie von einem Auto angefahren.</li>
-              <li>Ich habe mir noch nie etwas gebrochen.</li>
-              <li>Ich mag keinen Tee mit Rum.</li>
-            </ol>
-            <details style="margin-top:8px; cursor:pointer;">
-              <summary style="font-weight:600; color:var(--terracotta); font-size:0.9rem;">Auflösung Runde 1 aufdecken</summary>
-              <p style="margin:8px 0 0; font-size:0.9rem; line-height:1.55;">
-                <strong>Aussage 1 ist die Lüge!</strong> Ich wurde tatsächlich schon mal von einem Auto angefahren – gebrochen habe ich mir dabei aber zum Glück nichts, und Tee mit Rum mag ich wirklich nicht.
-              </p>
-            </details>
+            <p style="font-weight:600; margin-bottom:10px;">Runde 1 – Was ist die Lüge?</p>
+            <div style="display:grid; gap:8px;">
+              <button type="button" onclick="checkTruthLie(this, true, 'Volltreffer! Ich wurde tatsächlich schon mal von einem Auto angefahren – gebrochen habe ich mir dabei aber zum Glück nichts, und Tee mit Rum mag ich wirklich nicht.')"
+                style="text-align:left; padding:11px 14px; border-radius:12px; border:1.5px solid rgba(31,36,29,0.16); background:#FAF8F3; font-family:inherit; font-size:0.93rem; color:var(--ink); cursor:pointer; transition:all 0.2s;">
+                1. Ich wurde noch nie von einem Auto angefahren.
+              </button>
+              <button type="button" onclick="checkTruthLie(this, false, 'Nope, das stimmt wirklich – ich habe mir tatsächlich noch nie etwas gebrochen! Versuch es nochmal.')"
+                style="text-align:left; padding:11px 14px; border-radius:12px; border:1.5px solid rgba(31,36,29,0.16); background:#FAF8F3; font-family:inherit; font-size:0.93rem; color:var(--ink); cursor:pointer; transition:all 0.2s;">
+                2. Ich habe mir noch nie etwas gebrochen.
+              </button>
+              <button type="button" onclick="checkTruthLie(this, false, 'Doch, das stimmt! Tee mit Rum mag ich wirklich nicht. Tipp nochmal!')"
+                style="text-align:left; padding:11px 14px; border-radius:12px; border:1.5px solid rgba(31,36,29,0.16); background:#FAF8F3; font-family:inherit; font-size:0.93rem; color:var(--ink); cursor:pointer; transition:all 0.2s;">
+                3. Ich mag keinen Tee mit Rum.
+              </button>
+            </div>
+            <p class="tl-feedback" style="margin:10px 0 0; font-size:0.9rem; line-height:1.55; display:none;"></p>
           </div>
 
           <div class="card-box" style="text-align:left; margin-top:14px;">
-            <p style="font-weight:600; margin-bottom:8px;">Runde 2:</p>
-            <ol style="margin: 0 0 12px 20px; line-height:1.7;">
-              <li>Ich habe noch nie einen Big Mac gegessen.</li>
-              <li>Ich konnte noch nie einen Spagat.</li>
-              <li>Meine Lieblingsblumen sind Gladiolen.</li>
-            </ol>
-            <details style="margin-top:8px; cursor:pointer;">
-              <summary style="font-weight:600; color:var(--terracotta); font-size:0.9rem;">Auflösung Runde 2 aufdecken</summary>
-              <p style="margin:8px 0 0; font-size:0.9rem; line-height:1.55;">
-                <strong>Aussage 2 ist die Lüge!</strong> Einen Spagat konnte ich sehr wohl – an einem Big Mac bin ich aber wirklich noch nie vorbeigekommen, und Gladiolen sind tatsächlich meine Lieblingsblumen.
-              </p>
-            </details>
+            <p style="font-weight:600; margin-bottom:10px;">Runde 2 – Was ist die Lüge?</p>
+            <div style="display:grid; gap:8px;">
+              <button type="button" onclick="checkTruthLie(this, false, 'Stimmt aber wirklich – ich habe noch nie einen Big Mac gegessen! Versuch es nochmal.')"
+                style="text-align:left; padding:11px 14px; border-radius:12px; border:1.5px solid rgba(31,36,29,0.16); background:#FAF8F3; font-family:inherit; font-size:0.93rem; color:var(--ink); cursor:pointer; transition:all 0.2s;">
+                1. Ich habe noch nie einen Big Mac gegessen.
+              </button>
+              <button type="button" onclick="checkTruthLie(this, true, 'Richtig getippt! Einen Spagat konnte ich sehr wohl – an einem Big Mac bin ich aber wirklich noch nie vorbeigekommen, und Gladiolen sind tatsächlich meine Lieblingsblumen.')"
+                style="text-align:left; padding:11px 14px; border-radius:12px; border:1.5px solid rgba(31,36,29,0.16); background:#FAF8F3; font-family:inherit; font-size:0.93rem; color:var(--ink); cursor:pointer; transition:all 0.2s;">
+                2. Ich konnte noch nie einen Spagat.
+              </button>
+              <button type="button" onclick="checkTruthLie(this, false, 'Falsch getippt – Gladiolen sind tatsächlich meine Lieblingsblumen! Probier eine der anderen beiden.')"
+                style="text-align:left; padding:11px 14px; border-radius:12px; border:1.5px solid rgba(31,36,29,0.16); background:#FAF8F3; font-family:inherit; font-size:0.93rem; color:var(--ink); cursor:pointer; transition:all 0.2s;">
+                3. Meine Lieblingsblumen sind Gladiolen.
+              </button>
+            </div>
+            <p class="tl-feedback" style="margin:10px 0 0; font-size:0.9rem; line-height:1.55; display:none;"></p>
           </div>
 
           <div class="card-box" style="text-align:left; margin-top:14px; background:rgba(152,158,134,0.14);">
@@ -1736,6 +1744,26 @@
       const text = `🌍 Unser gemeinsamer Lebens-Mittelpunkt:\n📍 Ziel: ${saved.placeLabel} (${saved.lat.toFixed(4)}° N, ${saved.lon.toFixed(4)}° O)\n🧭 Meine Orte: ${saved.dariusPlaces.map(p => p.name).join(", ")}\n✨ Wann buchen wir?`;
       navigator.clipboard?.writeText(text);
       alert("Ergebnis kopiert! Du kannst es jetzt direkt an Pauli schicken.");
+    }
+
+    function checkTruthLie(btn, isLie, msg) {
+      const box = btn.closest(".card-box");
+      const feedback = box.querySelector(".tl-feedback");
+      feedback.style.display = "block";
+      feedback.textContent = msg;
+
+      if (isLie) {
+        btn.style.background = "rgba(152,158,134,0.28)";
+        btn.style.borderColor = "var(--sage)";
+        btn.style.fontWeight = "600";
+        feedback.style.color = "var(--ink)";
+        box.querySelectorAll("button").forEach(b => b.disabled = true);
+      } else {
+        btn.style.background = "rgba(213,151,134,0.25)";
+        btn.style.borderColor = "var(--terracotta)";
+        btn.disabled = true;
+        feedback.style.color = "var(--terracotta)";
+      }
     }
 
     // --- MODUL B: SPIELAUTOMAT (3 CHRISTBAUMKUGELN NEBENEINANDER + FREEZE) ---
