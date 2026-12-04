@@ -887,15 +887,50 @@
         ]
       },
 
-      // === TÜRCHEN 08 (PLATZHALTER FÜR MINI-TÜRCHEN A) ===
+      // === TÜRCHEN 08 (2 WAHRHEITEN & 1 LÜGE + TELEFON-CHALLENGE) ===
       8: {
-        kicker: "HEUTIGES TÜRCHEN · ÜBERRASCHUNG",
-        title: "Kleines Zwischenspiel",
+        kicker: "HEUTIGES TÜRCHEN · MINI-SPIEL",
+        title: "2 Wahrheiten & 1 Lüge",
         type: "info",
-        icon: "star",
+        icon: "chat",
         bodyHtml: `
-          <div class="card-box center">
-            <p style="margin-bottom:0;">Dieses Türchen wird noch vom Christkind vorbereitet – schau am 8. Dezember wieder rein!</p>
+          <p>Zwei Runden zum Raten – jeweils zwei Aussagen stimmen, eine ist frei erfunden:</p>
+
+          <div class="card-box" style="text-align:left;">
+            <p style="font-weight:600; margin-bottom:8px;">Runde 1:</p>
+            <ol style="margin: 0 0 12px 20px; line-height:1.7;">
+              <li>Ich wurde noch nie von einem Auto angefahren.</li>
+              <li>Ich habe mir noch nie etwas gebrochen.</li>
+              <li>Ich mag keinen Tee mit Rum.</li>
+            </ol>
+            <details style="margin-top:8px; cursor:pointer;">
+              <summary style="font-weight:600; color:var(--terracotta); font-size:0.9rem;">Auflösung Runde 1 aufdecken</summary>
+              <p style="margin:8px 0 0; font-size:0.9rem; line-height:1.55;">
+                <strong>Aussage 1 ist die Lüge!</strong> Ich wurde tatsächlich schon mal von einem Auto angefahren – gebrochen habe ich mir dabei aber zum Glück nichts, und Tee mit Rum mag ich wirklich nicht.
+              </p>
+            </details>
+          </div>
+
+          <div class="card-box" style="text-align:left; margin-top:14px;">
+            <p style="font-weight:600; margin-bottom:8px;">Runde 2:</p>
+            <ol style="margin: 0 0 12px 20px; line-height:1.7;">
+              <li>Ich habe noch nie einen Big Mac gegessen.</li>
+              <li>Ich konnte noch nie einen Spagat.</li>
+              <li>Meine Lieblingsblumen sind Gladiolen.</li>
+            </ol>
+            <details style="margin-top:8px; cursor:pointer;">
+              <summary style="font-weight:600; color:var(--terracotta); font-size:0.9rem;">Auflösung Runde 2 aufdecken</summary>
+              <p style="margin:8px 0 0; font-size:0.9rem; line-height:1.55;">
+                <strong>Aussage 2 ist die Lüge!</strong> Einen Spagat konnte ich sehr wohl – an einem Big Mac bin ich aber wirklich noch nie vorbeigekommen, und Gladiolen sind tatsächlich meine Lieblingsblumen.
+              </p>
+            </details>
+          </div>
+
+          <div class="card-box" style="text-align:left; margin-top:14px; background:rgba(152,158,134,0.14);">
+            <p style="margin-bottom:0; font-size:0.92rem; line-height:1.6;">
+              <strong>Deine Gegen-Aufgabe für unser nächstes Telefonat:</strong><br>
+              Denk dir bis zu unserem nächsten Call ebenfalls <strong>zwei eigene Sets</strong> mit <em>2 Wahrheiten &amp; 1 Lüge</em> aus – dann bin ich mit Raten dran!
+            </p>
           </div>
         `
       },
@@ -963,15 +998,23 @@
         `
       },
 
-      // === TÜRCHEN 11 (PLATZHALTER FÜR MINI-TÜRCHEN B) ===
+      // === TÜRCHEN 11 (AUDIO-BOTSCHAFT) ===
       11: {
-        kicker: "HEUTIGES TÜRCHEN · ÜBERRASCHUNG",
-        title: "Kleines Zwischenspiel",
+        kicker: "HEUTIGES TÜRCHEN · AUF DIE OHREN",
+        title: "Eine kleine Sprachnachricht",
         type: "info",
-        icon: "star",
+        icon: "music",
         bodyHtml: `
-          <div class="card-box center">
-            <p style="margin-bottom:0;">Dieses Türchen wird noch vorbereitet – bis zum 11. Dezember ist es fertig!</p>
+          <p>Mach kurz den Ton an – hier wartet eine kleine Audio-Botschaft für dich:</p>
+          <div class="card-box">
+            <audio controls preload="metadata" style="width:100%; border-radius:12px; margin-bottom:10px;">
+              <source src="tuerchen11.mp3" type="audio/mpeg">
+              <source src="tuerchen11.m4a" type="audio/mp4">
+              Dein Browser unterstützt den Audio-Player leider nicht.
+            </audio>
+            <p style="font-size:0.84rem; color:var(--ink-muted); margin-bottom:0;">
+              <em>(Falls der Player oben noch stumm bleibt, wird die Datei gerade noch hochgeladen – schau gleich nochmal rein!)</em>
+            </p>
           </div>
         `
       },
@@ -1046,17 +1089,22 @@
         icon: "seal"
       },
 
-      // === TÜRCHEN 17 (PLATZHALTER FÜR MINI-TÜRCHEN C) ===
+      // === TÜRCHEN 17 (INTERAKTIVER LEBENS-MITTELPUNKT) ===
       17: {
-        kicker: "HEUTIGES TÜRCHEN · ÜBERRASCHUNG",
-        title: "Kleines Zwischenspiel",
-        type: "info",
-        icon: "star",
-        bodyHtml: `
-          <div class="card-box center">
-            <p style="margin-bottom:0;">Hier wartet am 17. Dezember noch eine kleine Überraschung auf dich!</p>
-          </div>
-        `
+        kicker: "HEUTIGES TÜRCHEN · UNSERE WELTKARTE",
+        title: "Unser Mittelpunkt",
+        type: "geo_midpoint",
+        icon: "globe",
+        pauliPlaces: [
+          { name: "Porto, Portugal", lat: 41.1579, lon: -8.6291 },
+          { name: "Konstanz", lat: 47.6779, lon: 9.1732 },
+          { name: "München", lat: 48.1351, lon: 11.5820 },
+          { name: "Rabka-Zdrój, Polen", lat: 49.6094, lon: 19.9658 },
+          { name: "Würzburg", lat: 49.7913, lon: 9.9534 },
+          { name: "Fajã Grande (Flores, Azoren)", lat: 39.4564, lon: -31.2614 },
+          { name: "Sri Lanka", lat: 7.2906, lon: 80.6337 },
+          { name: "Tanjung Beach, Karangasem (Bali)", lat: -8.4631, lon: 115.6114 }
+        ]
       },
 
       // === TÜRCHEN 18 (DISKUSSIONSFRAGE 4: DAS ERINNERUNGS-ARCHIV) ===
@@ -1325,6 +1373,7 @@
       star: `<svg width="84" height="84" viewBox="0 0 24 24" fill="#D59786">
         <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
       </svg>`
+      globe: `<svg viewBox="0 0 64 64" fill="none" stroke="#1F241D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="20" fill="#989E86" fill-opacity="0.28"/><ellipse cx="32" cy="32" rx="9" ry="20"/><path d="M12 32h40M15 22h34M15 42h34"/></svg>`,
     };
 
     // =========================================================================
@@ -1462,6 +1511,8 @@
         renderRiddle(day, door, contentArea);
       } else if (door.type === "slot") {
         renderSlot(door, contentArea);
+      } else if (door.type === "geo_midpoint") {
+        renderGeoMidpoint(door, contentArea);
       } else if (door.type === "mission14") {
         renderMission14(contentArea);
       } else if (door.type === "capsule16") {
@@ -1542,6 +1593,149 @@
       } else {
         fb.innerHTML = `<div class="status-msg status-err">Noch nicht ganz – rechne noch einmal nach!</div>`;
       }
+    }
+
+    // --- MODUL GEO: GEMEINSAMER LEBENS-MITTELPUNKT (3D-SPHÄRE + OPENSTREETMAP) ---
+    function renderGeoMidpoint(door, container) {
+      const saved = state.geoMidpoint;
+
+      if (saved) {
+        const bbox = `${(saved.lon - 6).toFixed(4)},${(saved.lat - 4).toFixed(4)},${(saved.lon + 6).toFixed(4)},${(saved.lat + 4).toFixed(4)}`;
+        container.innerHTML = `
+          <div class="card-box">
+            <span class="freeze-tag">Unser Mittelpunkt · Eingefroren</span>
+            <p style="font-size:0.9rem; color:var(--ink-muted); margin-bottom:10px;">
+              Aus <strong>${door.pauliPlaces.length} Orten</strong> von Pauli & <strong>${saved.dariusPlaces.length} Orten</strong> von dir ergibt sich euer geografischer Schwerpunkt:
+            </p>
+            <div class="cipher-box" style="font-size:1.05rem; letter-spacing:0.04em; margin:10px 0;">
+              ${saved.placeLabel}<br>
+              <span style="font-size:0.84rem; font-weight:400; color:var(--ink-muted);">${saved.lat.toFixed(4)}° N, ${saved.lon.toFixed(4)}° O</span>
+            </div>
+            <div style="border-radius:14px; overflow:hidden; border:1px solid rgba(31,36,29,0.12); margin:14px 0;">
+              <iframe width="100%" height="230" frameborder="0" scrolling="no"
+                src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${saved.lat},${saved.lon}">
+              </iframe>
+            </div>
+            <p style="font-size:0.86rem; line-height:1.6; margin-bottom:12px;">
+              <strong>Deine Orte:</strong> ${saved.dariusPlaces.map(p => p.name).join(" · ")}<br>
+              <strong>Paulis Orte:</strong> ${door.pauliPlaces.map(p => p.name).join(" · ")}
+            </p>
+            <button class="btn-primary" style="width:100%;" onclick="copyGeoResult()">Ergebnis für Pauli kopieren</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <p>Jeder von uns trägt Orte in sich, die ihn geprägt haben. Meine <strong>8 Orte</strong> sind schon hinterlegt – trag bis zu <strong>9 Orte</strong> ein, die dein Leben geprägt haben, und wir berechnen unseren gemeinsamen Reise-Mittelpunkt:</p>
+        <div class="card-box" style="text-align:left;">
+          <p style="font-size:0.82rem; color:var(--ink-muted); margin-bottom:10px;">
+            <strong>Paulis Orte (bereits drin):</strong><br>
+            ${door.pauliPlaces.map(p => p.name).join(" · ")}
+          </p>
+          <hr style="border:none; border-top:1px solid rgba(31,36,29,0.1); margin:12px 0;">
+          <p style="font-size:0.88rem; font-weight:600; margin-bottom:8px;">Deine Orte (bis zu 9 Städte/Regionen):</p>
+          <div id="dariusPlacesInputs" style="display:grid; gap:8px;">
+            ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `
+              <input type="text" class="darius-place-input" placeholder="Ort ${i}${i === 1 ? ' (z. B. Berlin)' : i === 2 ? ' (z. B. London)' : i === 3 ? ' (z. B. Indien)' : ' (optional)'}"
+                style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid rgba(31,36,29,0.18); background:#FAF8F3; font-family:inherit; font-size:0.92rem;">
+            `).join("")}
+          </div>
+          <p id="geoStatusMsg" style="font-size:0.84rem; color:var(--terracotta); margin:10px 0 0; min-height:1.2em;"></p>
+          <button class="btn-primary btn-terracotta" id="calcGeoBtn" style="width:100%; margin-top:12px;" onclick="calculateGeoMidpoint()">Gemeinsamen Mittelpunkt berechnen</button>
+        </div>
+      `;
+    }
+
+    async function calculateGeoMidpoint() {
+      const door = DOORS[17];
+      const inputs = Array.from(document.querySelectorAll(".darius-place-input"))
+        .map(el => el.value.trim())
+        .filter(val => val.length > 0);
+      const statusEl = document.getElementById("geoStatusMsg");
+      const btn = document.getElementById("calcGeoBtn");
+
+      if (inputs.length === 0) {
+        statusEl.textContent = "Bitte trag mindestens einen Ort von dir ein.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Suche Koordinaten auf der Weltkarte…";
+      statusEl.textContent = "";
+
+      try {
+        const dariusPlaces = [];
+        for (const query of inputs) {
+          const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`);
+          const data = await res.json();
+          if (!data || data.length === 0) {
+            statusEl.textContent = `Ort „${query}“ konnte nicht gefunden werden – schreib ihn gerne etwas genauer (z. B. mit Land).`;
+            btn.disabled = false;
+            btn.textContent = "Gemeinsamen Mittelpunkt berechnen";
+            return;
+          }
+          dariusPlaces.push({
+            name: query,
+            lat: parseFloat(data[0].lat),
+            lon: parseFloat(data[0].lon)
+          });
+        }
+
+        const allPlaces = [...door.pauliPlaces, ...dariusPlaces];
+        let x = 0, y = 0, z = 0;
+        allPlaces.forEach(p => {
+          const latRad = p.lat * Math.PI / 180;
+          const lonRad = p.lon * Math.PI / 180;
+          x += Math.cos(latRad) * Math.cos(lonRad);
+          y += Math.cos(latRad) * Math.sin(lonRad);
+          z += Math.sin(latRad);
+        });
+        x /= allPlaces.length;
+        y /= allPlaces.length;
+        z /= allPlaces.length;
+
+        const hyp = Math.sqrt(x * x + y * y);
+        const midLat = Math.atan2(z, hyp) * 180 / Math.PI;
+        const midLon = Math.atan2(y, x) * 180 / Math.PI;
+
+        let placeLabel = "Unser nächstes Reiseziel";
+        try {
+          const revRes = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=8&lat=${midLat}&lon=${midLon}`);
+          const revData = await revRes.json();
+          if (revData && revData.address) {
+            const addr = revData.address;
+            const city = addr.city || addr.town || addr.village || addr.state || addr.region || "";
+            const country = addr.country || "";
+            placeLabel = [city, country].filter(Boolean).join(", ") || revData.display_name.split(",").slice(0, 2).join(",");
+          } else {
+            placeLabel = "Auf hoher See (nächste Küste ansteuern!)";
+          }
+        } catch (e) {
+          placeLabel = `${midLat.toFixed(2)}° N, ${midLon.toFixed(2)}° O`;
+        }
+
+        state.geoMidpoint = {
+          lat: midLat,
+          lon: midLon,
+          placeLabel,
+          dariusPlaces
+        };
+        saveState();
+        renderGeoMidpoint(door, document.getElementById("doorContentArea"));
+      } catch (err) {
+        statusEl.textContent = "Verbindungsfehler bei der Kartensuche – bitte gleich nochmal versuchen.";
+        btn.disabled = false;
+        btn.textContent = "Gemeinsamen Mittelpunkt berechnen";
+      }
+    }
+
+    function copyGeoResult() {
+      const saved = state.geoMidpoint;
+      if (!saved) return;
+      const text = `🌍 Unser gemeinsamer Lebens-Mittelpunkt:\n📍 Ziel: ${saved.placeLabel} (${saved.lat.toFixed(4)}° N, ${saved.lon.toFixed(4)}° O)\n🧭 Meine Orte: ${saved.dariusPlaces.map(p => p.name).join(", ")}\n✨ Wann buchen wir?`;
+      navigator.clipboard?.writeText(text);
+      alert("Ergebnis kopiert! Du kannst es jetzt direkt an Pauli schicken.");
     }
 
     // --- MODUL B: SPIELAUTOMAT (3 CHRISTBAUMKUGELN NEBENEINANDER + FREEZE) ---
