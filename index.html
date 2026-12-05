@@ -836,19 +836,27 @@
         `
       },
 
-      // === TÜRCHEN 06 (NOCH OFFEN – DEIN NIKOLAUS-VIDEO) ===
+      // === TÜRCHEN 06 (NIKOLAUS-VIDEO) ===
       6: {
-        kicker: "HEUTIGES TÜRCHEN · NIKOLAUS-SPECIAL",
-        title: "Happy Nikolaus!",
+        kicker: "HEUTIGES TÜRCHEN · NIKOLAUS",
+        title: "Eine kleine Nikolaus-Überraschung",
         type: "info",
         icon: "video",
         bodyHtml: `
-          <div class="card-box center">
-            <p><strong>Hier kommt dein persönliches Nikolaus-Video rein!</strong></p>
-            <p style="font-size:0.9rem; color:var(--ink-muted); margin-bottom:12px;">Tausche diesen Text einfach gegen deinen Video-Link (z. B. YouTube „Nicht gelistet“ oder Google Drive) aus.</p>
-            <!-- BEISPIEL FÜR DEINEN VIDEO-BUTTON (einfach den Link bei href="..." ersetzen):
-            <a href="DEIN_VIDEO_LINK_HIER" target="_blank" rel="noopener" class="btn-primary btn-terracotta">Nikolaus-Video ansehen ▶</a>
-            -->
+          <p>Mach kurz den Ton an – hier wartet ein kleiner Nikolaus-Gruß für dich:</p>
+          <div class="card-box" style="padding:14px;">
+            <div style="position:relative; width:100%; max-width:340px; aspect-ratio:9 / 16; margin:0 auto; border-radius:16px; overflow:hidden; background:#1F241D; border:1px solid rgba(31,36,29,0.14);">
+              <iframe
+                src="https://drive.google.com/file/d/1dSju1eQU4iRHslGKur1HrzlRfii-EqQh/preview"
+                style="position:absolute; inset:0; width:100%; height:100%; border:0;"
+                allow="autoplay; fullscreen"
+                allowfullscreen>
+              </iframe>
+            </div>
+            <p style="margin:12px 0 0; font-size:0.86rem; color:var(--ink-muted);">
+              Falls das Video im Browser nicht direkt startet:
+              <a href="https://drive.google.com/file/d/1dSju1eQU4iRHslGKur1HrzlRfii-EqQh/view?usp=sharing" target="_blank" rel="noopener" style="color:var(--terracotta); font-weight:600;">Hier direkt öffnen</a>
+            </p>
           </div>
         `
       },
@@ -869,19 +877,18 @@
           {
             label: "Die Challenge",
             options: [
-              "Plank-Duell (wer hält länger durch?)",
+              "Plank-Duell",
               "Blitzschach-Match (3+2)",
-              "Tabu-Sprachnachricht (Wort: „Wasserflaschen“)",
               "30-Sek.-Foto-Jägerjagd"
             ]
           },
           {
-            label: "Der Einsatz für den Verlierer",
+            label: "Der Verlierer",
             options: [
               "Ein Kleidungsstück ausziehen",
-              "15-Min.-Massage beim nächsten Treffen",
-              "GV-Joker (Wunsch frei beim Wiedersehen)",
-              "Food-Auswahl bestimmen"
+              "15-Min.-Massage",
+              "GV-Joker",
+              "Food-Auswahl"
             ]
           }
         ]
